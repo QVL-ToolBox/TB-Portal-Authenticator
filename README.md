@@ -96,6 +96,64 @@ createRoot(document.getElementById("root")!).render(
 - `adminLayout` (composant `{ children }`) : remplace `AdminLayout` (`PageScaffold` de `@canop/ui`).
 - `redirect.cookieName` (défaut `auth_redirect`), `redirect.cookieDomain` : identiques à ceux du portail d'auth.
 
+## Session d'un portail métier
+
+Un portail métier (hors portails d'auth et d'admin) délègue sa session à `createPortalSession`, appelée une fois au niveau module :
+
+```ts
+import { createPortalSession } from "@canop/auth-portals";
+import { authPortalUrl, cookieDomain } from "./env";
+
+export const session = createPortalSession({
+  authPortalUrl,
+  redirect: { cookieName: "acme_redirect", cookieDomain },
+});
+
+export const listFiles = () => session.request<AcmeFile[]>("/acme/files");
+```
+
+```tsx
+import { RequirePortalSession, hasRole, type Me } from "@canop/auth-portals";
+import { useTranslation } from "@canop/ui";
+import { Navigate } from "react-router-dom";
+import { session } from "./session";
+
+const isAcmeUser = (me: Me) => hasRole(me, "acme");
+
+export function RequireAcme() {
+  const { t } = useTranslation();
+  return (
+    <RequirePortalSession
+      session={session}
+      hasAccess={isAcmeUser}
+      loadingLabel={t("acme.loading")}
+      errorLabel={t("acme.guard.loadError")}
+      renderForbidden={() => <Navigate to="/forbidden" replace />}
+    />
+  );
+}
+```
+
+Config (validée dès l'appel, `AuthPortalConfigError` sinon) :
+
+- `authPortalUrl` (requis) : origine http(s) du portail d'auth, sans chemin.
+- `redirect.cookieName` (défaut `auth_redirect`), `redirect.cookieDomain` : cookie de retour, identiques à ceux du portail d'auth. Un domaine vide vaut « aucun domaine » (local).
+- `apiRoot` (défaut `/api`, constante `DEFAULT_PORTAL_API_ROOT`) : racine de l'API derrière la gateway, sans le segment du service. L'API d'auth est attendue sous `${apiRoot}/auth` (`me`, `logout`, `refresh`).
+
+Session renvoyée (`PortalSession`) :
+
+- `request<T>(path, init?)` : appel sous `apiRoot` (`session.request("/acme/files")` vise `/api/acme/files`), refresh automatique sur 401 ; une session perdue (401, 403 `account_disabled` ou `account_pending`, voir `isSessionLostError`) renvoie vers la connexion puis l'erreur est relancée.
+- `me(signal?)`, `logout()` : `logout` appelle l'API puis part vers la connexion, même en cas d'échec ; dans ce cas la redirection a lieu et la promesse est quand même rejetée avec l'erreur de l'appel.
+- `redirectToLogin()` : part vers la connexion une seule fois, réarmée au retour arrière du navigateur (`pageshow` restauré du cache).
+- `cguUrl(anchor?)` : CGU du portail d'auth (`buildCguUrl` de `@canop/ui`).
+
+`RequirePortalSession` (logique dans `usePortalSessionGuard(session, hasAccess)`) charge `me`, renvoie vers la connexion si la session est perdue, appelle `renderForbidden` si `hasAccess` refuse, sinon rend `children` ou `<Outlet />` sous `CurrentUserProvider` (`useCurrentUser<Me>()` de `@canop/ui`). `session` doit être une référence stable (niveau module).
+
+Points de remplacement, tous deux optionnels :
+
+- `launchLogin(options)` : lance la connexion, reçoit `{ authPortalUrl, cookieName, cookieDomain }`. Défaut `cookieLoginLauncher` : pose le cookie de retour et navigue via `buildLoginUrl` de `@canop/ui`. Appelé à travers la garde « une seule fois », réarmée uniquement par le retour arrière du navigateur (`pageshow` restauré du cache) : adapté au lanceur par défaut, qui quitte la page ; un lanceur qui reste sur la page n'est pas relancé avant ce retour arrière.
+- `identityCarrier({ basePath, refreshPath })` : renvoie la fonction `request` qui porte l'identité. Défaut `cookieIdentityCarrier` : `createApiClient` de `@canop/ui` (cookie de session, refresh sur `refreshPath`). La détection de session perdue s'applique par-dessus.
+
 ## Personnaliser
 
 Trois niveaux, du plus simple au plus libre :
@@ -180,3 +238,4 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-10-19 — Dépôt renommé `AuthPortals` → `TB-Portal-Authenticator` (l'ancienne URL `_git/AuthPortals` ne redirige pas) ; nom du paquet npm `@canop/auth-portals` inchangé.
 - 2026-10-29 — Peer `@canop/ui` élargie à `^1.3.1 || ^2.0.0` (0.5.0) : aucune API utilisée n'est touchée par les ruptures de la 2.0, les portails qui suivent `@canop/ui@latest` installent sans ERESOLVE ; tests et build sur la 2.1.1 (#226).
 - 2026-11-25 — Peer `@canop/ui` passée à `>=1.3.1` (0.5.1), versions majeures futures acceptées ; `@canop/ui` en `latest` en dépendance de développement, les consommateurs déclarent `@canop/auth-portals` en `latest` (#273).
+- 2026-12-11 — Module de session des portails métier (0.6.0) : socle commun Drive/Budgy remonté (`createPortalSession`, `RequirePortalSession`), deux seuls points de remplacement (`launchLogin`, `identityCarrier`) avec le comportement cookie par défaut ; écarts propres à un portail (403 `missing_role`, mode autonome de dev, libellés) laissés au portail ; ajouts seuls, portails d'auth et d'admin inchangés (#277).

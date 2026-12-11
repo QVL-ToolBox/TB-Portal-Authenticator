@@ -1,9 +1,7 @@
 import type { CanopLocale, CanopLocaleMessages, CanopMessages } from "@canop/ui";
 import type { ReactNode } from "react";
 import { mergeAuthPortalMessages } from "../i18n/mergeAuthPortalMessages";
-import { parseTrustedOrigin } from "../redirect/trustedOrigins";
 import { DEFAULT_ADMIN_API_BASE_PATH, DEFAULT_API_BASE_PATH } from "./apiBasePathDefaults";
-import { invalidAuthPortalConfig } from "./AuthPortalConfigError";
 import { assertAdminPortalConfig } from "./assertAdminPortalConfig";
 import {
   DEFAULT_LOCALE,
@@ -11,11 +9,8 @@ import {
   type AuthPortalTheme,
   type PortalLayout,
 } from "./authPortalConfig";
-import {
-  DEFAULT_REDIRECT_COOKIE_NAME,
-  resolveCookieDomain,
-  resolveCookieName,
-} from "./resolveAuthPortalRedirect";
+import { resolveRedirectCookie } from "./resolveAuthPortalRedirect";
+import { resolveAuthPortalUrl } from "./resolveAuthPortalUrl";
 
 export const DEFAULT_ADMIN_ROLE = "admin";
 
@@ -65,25 +60,8 @@ export interface ResolvedAdminPortalConfig {
   redirect: ResolvedAdminPortalRedirect;
 }
 
-function resolveAuthPortalUrl(authPortalUrl: string): string {
-  const origin = parseTrustedOrigin(authPortalUrl);
-  if (origin === null) {
-    invalidAuthPortalConfig(
-      `authPortalUrl doit etre une origine http(s), sans identifiants ni chemin : "${authPortalUrl}"`,
-    );
-  }
-  return origin;
-}
-
 function resolveBranding(branding: AdminPortalBranding = {}): ResolvedAdminPortalBranding {
   return { ...branding, theme: { ...DEFAULT_THEME, ...branding.theme } };
-}
-
-function resolveRedirect(redirect: AdminPortalRedirectConfig = {}): ResolvedAdminPortalRedirect {
-  return {
-    cookieName: resolveCookieName(redirect.cookieName ?? DEFAULT_REDIRECT_COOKIE_NAME),
-    cookieDomain: resolveCookieDomain(redirect.cookieDomain),
-  };
 }
 
 export function resolveAdminPortalConfig(config: AdminPortalConfig): ResolvedAdminPortalConfig {
@@ -98,6 +76,6 @@ export function resolveAdminPortalConfig(config: AdminPortalConfig): ResolvedAdm
     adminLayout: config.adminLayout,
     defaultLocale: config.defaultLocale ?? DEFAULT_LOCALE,
     messages: mergeAuthPortalMessages(config.messages),
-    redirect: resolveRedirect(config.redirect),
+    redirect: resolveRedirectCookie(config.redirect),
   };
 }

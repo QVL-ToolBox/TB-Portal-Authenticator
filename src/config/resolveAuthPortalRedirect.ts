@@ -53,6 +53,20 @@ export function resolveCookieDomain(cookieDomain: string | undefined): string | 
   return cookieDomain;
 }
 
+export type RedirectCookieConfig = Pick<AuthPortalRedirectConfig, "cookieName" | "cookieDomain">;
+
+export type ResolvedRedirectCookie = Pick<
+  ResolvedAuthPortalRedirect,
+  "cookieName" | "cookieDomain"
+>;
+
+export function resolveRedirectCookie(redirect: RedirectCookieConfig = {}): ResolvedRedirectCookie {
+  return {
+    cookieName: resolveCookieName(redirect.cookieName ?? DEFAULT_REDIRECT_COOKIE_NAME),
+    cookieDomain: resolveCookieDomain(redirect.cookieDomain),
+  };
+}
+
 export function resolveAuthPortalRedirect(
   redirect: AuthPortalRedirectConfig = {},
 ): ResolvedAuthPortalRedirect {

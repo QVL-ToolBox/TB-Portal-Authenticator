@@ -1,1 +1,1 @@
-export const AUTH_PORTALS_VERSION = "0.5.1";
+export const AUTH_PORTALS_VERSION = "0.6.0";

@@ -8,6 +8,14 @@ de `package.json` : ce fichier n'est pas lu par la pipeline.
 
 ## [Non publié]
 
+## [0.6.0] - 2026-12-11
+
+### Ajouté
+
+- Module de session pour portails métier : `createPortalSession(config)` (URL du portail d'auth, nom et domaine du cookie de retour, racine de l'API `apiRoot`, défaut `/api` exporté sous `DEFAULT_PORTAL_API_ROOT`) renvoie `request` (client API qui renvoie vers la connexion sur session perdue), `me`, `logout` (déconnexion puis connexion, promesse rejetée si l'appel échoue), `redirectToLogin` (une seule fois, réarmée au retour arrière du navigateur) et `cguUrl` (#277).
+- Garde de route `RequirePortalSession` et son hook `usePortalSessionGuard` (session perdue : 401, 403 `account_disabled` ou `account_pending`) (#277).
+- Points de remplacement `launchLogin` (défaut `cookieLoginLauncher` : cookie de retour et `buildLoginUrl` de `@canop/ui`) et `identityCarrier` (défaut `cookieIdentityCarrier` : cookie de session et refresh) (#277). Portails d'auth et d'admin inchangés.
+
 ## [0.5.1] - 2026-11-25
 
 ### Ajouté

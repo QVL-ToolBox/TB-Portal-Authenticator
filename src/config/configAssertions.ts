@@ -71,6 +71,14 @@ export function assertOptionalComponent(value: unknown, key: string): void {
   }
 }
 
+export function assertOptionalFunction(value: unknown, key: string): void {
+  if (value !== undefined && typeof value !== "function") {
+    invalidAuthPortalConfig(
+      `${key} doit etre une fonction si elle est fournie : "${displayValue(value)}"`,
+    );
+  }
+}
+
 export function assertOptionalApiBasePath(value: unknown, key: string): void {
   if (value !== undefined && !isApiBasePath(value)) {
     invalidAuthPortalConfig(

@@ -181,3 +181,23 @@ export { TrafficCard } from "./components/TrafficCard";
 
 export { DashboardPage } from "./pages/DashboardPage";
 export { ForbiddenPage } from "./pages/ForbiddenPage";
+
+export { createPortalSession } from "./session/createPortalSession";
+export { cookieLoginLauncher } from "./session/cookieLoginLauncher";
+export { cookieIdentityCarrier } from "./session/cookieIdentityCarrier";
+export {
+  DEFAULT_PORTAL_API_ROOT,
+  type PortalSession,
+  type PortalSessionConfig,
+  type PortalSessionRedirectConfig,
+  type PortalRequest,
+  type PortalLoginLauncher,
+  type PortalLoginOptions,
+  type PortalIdentityCarrier,
+  type PortalIdentityOptions,
+} from "./session/portalSessionTypes";
+export { usePortalSessionGuard } from "./hooks/usePortalSessionGuard";
+export {
+  RequirePortalSession,
+  type RequirePortalSessionProps,
+} from "./components/RequirePortalSession";
