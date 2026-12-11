@@ -1,6 +1,7 @@
 import { buildCguUrl } from "@canop/ui";
-import { refreshPathOf, withBasePath, withErrorHook } from "../api/apiRequest";
+import { refreshPathOf, withBasePath, withErrorHook, type ApiRequest } from "../api/apiRequest";
 import { authApiFrom, type AuthApi } from "../api/authApi";
+import { registerAutomaticLoginRedirect } from "./automaticLoginRedirect";
 import { isSessionLostError } from "./isSessionLostError";
 import { onceUntilBackNavigation } from "./onceUntilBackNavigation";
 import type { PortalSession, PortalSessionConfig } from "./portalSessionTypes";
@@ -8,9 +9,16 @@ import { resolvePortalSessionConfig } from "./resolvePortalSessionConfig";
 
 const AUTH_API_SEGMENT = "/auth";
 
-async function logoutThenLogin(authApi: AuthApi, redirectToLogin: () => void): Promise<void> {
+function authApiUnder(request: ApiRequest): AuthApi {
+  return authApiFrom(withBasePath(request, AUTH_API_SEGMENT));
+}
+
+async function logoutThenLogin(
+  callLogout: () => Promise<unknown>,
+  redirectToLogin: () => void,
+): Promise<void> {
   try {
-    await authApi.logout();
+    await callLogout();
   } finally {
     redirectToLogin();
   }
@@ -18,23 +26,27 @@ async function logoutThenLogin(authApi: AuthApi, redirectToLogin: () => void): P
 
 export function createPortalSession(config: PortalSessionConfig): PortalSession {
   const { login, apiRoot, launchLogin, identityCarrier } = resolvePortalSessionConfig(config);
-  const redirectToLogin = onceUntilBackNavigation(() => launchLogin(login));
+  const redirectToLogin = () => launchLogin(login);
+  const redirectOnSessionLost = onceUntilBackNavigation(redirectToLogin);
 
   const carriedRequest = identityCarrier({
     basePath: apiRoot,
     refreshPath: refreshPathOf(`${apiRoot}${AUTH_API_SEGMENT}`),
   });
   const request = withErrorHook(carriedRequest, (error) => {
-    if (isSessionLostError(error)) redirectToLogin();
+    if (isSessionLostError(error)) redirectOnSessionLost();
   });
-  const authApi = authApiFrom(withBasePath(request, AUTH_API_SEGMENT));
+  const { getMe } = authApiUnder(request);
+  const { logout } = authApiUnder(carriedRequest);
 
-  return {
+  const session: PortalSession = {
     request,
-    me: authApi.getMe,
-    logout: () => logoutThenLogin(authApi, redirectToLogin),
+    me: getMe,
+    logout: () => logoutThenLogin(logout, redirectToLogin),
     redirectToLogin,
     cguUrl: (legalNoticeAnchor) =>
       buildCguUrl({ authPortalUrl: login.authPortalUrl, legalNoticeAnchor }),
   };
+  registerAutomaticLoginRedirect(session, redirectOnSessionLost);
+  return session;
 }

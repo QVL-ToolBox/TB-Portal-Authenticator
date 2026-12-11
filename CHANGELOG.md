@@ -8,6 +8,12 @@ de `package.json` : ce fichier n'est pas lu par la pipeline.
 
 ## [Non publié]
 
+## [0.6.1] - 2026-12-11
+
+### Corrigé
+
+- Module de session : la garde « une seule fois » (réarmée au retour arrière du navigateur) ne s'applique plus qu'à la redirection automatique sur session perdue (`request`, `me`, `RequirePortalSession`). `redirectToLogin()` et `logout()` sont des actions explicites : elles lancent la connexion à chaque appel, y compris après une navigation annulée par l'utilisateur (`beforeunload` puis « Rester »), qui ne bloque plus la session. Un lanceur `launchLogin` fourni suit la même règle. L'appel `POST /auth/logout` ne déclenche plus la redirection automatique : un `logout()` en 401 navigue une seule fois. Promesse de `logout()` toujours rejetée si l'appel échoue (#277).
+
 ## [0.6.0] - 2026-12-11
 
 ### Ajouté

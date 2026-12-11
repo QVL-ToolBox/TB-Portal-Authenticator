@@ -14,6 +14,7 @@ import { captureDocumentNavigation } from "./authPortalTestKit";
 import {
   apiError,
   AUTH_PORTAL_URL,
+  backForwardRestore,
   LOGIN_TARGET,
   PORTAL_USER,
   SESSION_EXPIRED,
@@ -236,4 +237,97 @@ describe("US 277 - AC5 : hook usePortalSessionGuard", () => {
       expect(result.current.isUnauthorizedError(error)).toBe(expected);
     },
   );
+});
+
+describe("US 277 - correctif 0.6.1 : garde de route et redirection automatique partagee", () => {
+  function renderStrictGuard(session: PortalSession) {
+    render(
+      <StrictMode>
+        <Providers>
+          <MemoryRouter>{guardFor(session, isDriveUser, <p>{PROTECTED}</p>)}</MemoryRouter>
+        </Providers>
+      </StrictMode>,
+    );
+  }
+
+  function openLostSession() {
+    const backend = stubBackend({
+      ...SESSION_EXPIRED,
+      "GET /api/drive/files": apiError(401, "unauthorized"),
+    });
+    const navigations = captureDocumentNavigation();
+    const session = createPortalSession({ authPortalUrl: AUTH_PORTAL_URL });
+    return { backend, navigations, session };
+  }
+
+  async function redirectedOnce(navigations: string[]) {
+    await waitFor(() => expect(navigations).toHaveLength(1));
+    await settle(150);
+  }
+
+  it("Given une vraie session et /me en 401 en StrictMode, When la garde est rendue puis une requete echoue en 401, Then une seule navigation a lieu", async () => {
+    const { navigations, session } = openLostSession();
+
+    renderStrictGuard(session);
+    await redirectedOnce(navigations);
+    await session.request("/drive/files").catch(() => undefined);
+    await settle();
+
+    expect(navigations).toEqual([LOGIN_TARGET]);
+  });
+
+  it("Given la garde de route deja redirigee, When l'utilisateur clique sur changer de compte puis deconnexion, Then chaque action relance la connexion", async () => {
+    const { navigations, session } = openLostSession();
+
+    renderStrictGuard(session);
+    await redirectedOnce(navigations);
+    session.redirectToLogin();
+    await session.logout();
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une action explicite deja faite, When la garde de route detecte la session perdue, Then elle redirige une fois", async () => {
+    const { navigations, session } = openLostSession();
+
+    session.redirectToLogin();
+    renderStrictGuard(session);
+    await waitFor(() => expect(navigations).toHaveLength(2));
+    await settle(150);
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given la garde de route redirigee puis un retour arriere restaure du cache, When une requete echoue en 401, Then la connexion repart", async () => {
+    const { navigations, session } = openLostSession();
+
+    renderStrictGuard(session);
+    await redirectedOnce(navigations);
+    backForwardRestore(true);
+    await session.request("/drive/files").catch(() => undefined);
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une copie de la session passee a la garde, When /me est en 401 en StrictMode, Then une seule navigation a lieu", async () => {
+    const { navigations, session } = openLostSession();
+
+    renderStrictGuard({ ...session });
+    await redirectedOnce(navigations);
+
+    expect(navigations).toEqual([LOGIN_TARGET]);
+  });
+
+  it("Given une copie de la session passee a la garde sans StrictMode, When /me est en 401, Then une seule navigation a lieu", async () => {
+    const { navigations, session } = openLostSession();
+
+    render(
+      <Providers>
+        <MemoryRouter>{guardFor({ ...session }, isDriveUser, <p>{PROTECTED}</p>)}</MemoryRouter>
+      </Providers>,
+    );
+    await redirectedOnce(navigations);
+
+    expect(navigations).toEqual([LOGIN_TARGET]);
+  });
 });

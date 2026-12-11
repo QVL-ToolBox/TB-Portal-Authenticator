@@ -46,6 +46,11 @@ function startupErrorOf(config: unknown): unknown {
 const redirectCookiesIn = (cookies: string[], name: string) =>
   cookies.filter((cookie) => cookie.startsWith(`${name}=`));
 
+const SESSION_LOST: Routes = {
+  ...SESSION_EXPIRED,
+  "GET /api/drive/files": apiError(401, "unauthorized"),
+};
+
 describe("US 277 - AC1 : fabrique configuree par l'URL d'auth, le cookie de retour et la racine d'API", () => {
   it("Given seule l'URL du portail d'auth, When me est appele, Then l'API d'auth est visee sous /api/auth", async () => {
     const { backend, session } = openSession();
@@ -202,43 +207,56 @@ describe("US 277 - AC2 : redirection vers la connexion unique, rearmee au retour
     );
   });
 
-  it("Given une connexion deja lancee, When elle est redemandee plusieurs fois, Then le navigateur ne part qu'une fois", () => {
-    const { navigations, session } = openSession();
+  it("Given une session perdue deja redirigee, When d'autres appels la detectent encore, Then le navigateur ne part qu'une fois", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
 
-    session.redirectToLogin();
-    session.redirectToLogin();
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.me());
 
     expect(navigations).toEqual([LOGIN_TARGET]);
   });
 
-  it("Given une connexion lancee puis un retour arriere restaure du cache, When elle est redemandee, Then le navigateur repart", () => {
-    const { navigations, session } = openSession();
+  it("Given une redirection automatique puis un retour arriere restaure du cache, When la session est encore perdue, Then le navigateur repart", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
 
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
     backForwardRestore(true);
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
 
     expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
   });
 
-  it("Given un retour arriere rearme, When la connexion est redemandee deux fois, Then elle ne repart qu'une fois de plus", () => {
-    const { navigations, session } = openSession();
+  it("Given un retour arriere rearme, When la session perdue est detectee deux fois, Then le navigateur ne repart qu'une fois de plus", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
 
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
     backForwardRestore(true);
-    session.redirectToLogin();
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.me());
 
     expect(navigations).toHaveLength(2);
   });
 
-  it("Given une connexion lancee, When un pageshow non restaure du cache survient, Then la garde n'est pas rearmee", () => {
-    const { navigations, session } = openSession();
+  it("Given une redirection automatique, When un pageshow non restaure du cache survient puis la session est encore perdue, Then la garde n'est pas rearmee", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
 
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
     backForwardRestore(false);
-    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
+
+    expect(navigations).toEqual([LOGIN_TARGET]);
+  });
+
+  it("Given me et des requetes en 401 simultanes, When ils echouent, Then une seule redirection a lieu", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
+
+    await Promise.allSettled([
+      session.me(),
+      session.request("/drive/files"),
+      session.request("/drive/files"),
+    ]);
+    await settle();
 
     expect(navigations).toEqual([LOGIN_TARGET]);
   });
@@ -533,14 +551,52 @@ describe("US 277 - AC8 : lanceur de connexion et porteur d'identite remplacables
     });
   });
 
-  it("Given un lanceur fourni, When la connexion est redemandee, Then la garde une seule fois s'applique et se rearme au retour arriere", () => {
+  it("Given un lanceur fourni, When la session perdue est detectee plusieurs fois, Then la garde une seule fois s'applique et se rearme au retour arriere", async () => {
     const launchLogin = vi.fn<PortalLoginLauncher>();
-    const { session } = openSession(SIGNED_IN, { launchLogin });
+    const { session } = openSession(SESSION_LOST, { launchLogin });
+
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.me());
+    backForwardRestore(false);
+    await failureOf(session.request("/drive/files"));
+    expect(launchLogin).toHaveBeenCalledTimes(1);
+
+    backForwardRestore(true);
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.request("/drive/files"));
+    expect(launchLogin).toHaveBeenCalledTimes(2);
+  });
+
+  it("Given un lanceur fourni, When redirectToLogin puis logout sont appeles deux fois chacun, Then il est appele a chaque fois", async () => {
+    const launchLogin = vi.fn<PortalLoginLauncher>();
+    const { navigations, session } = openSession(SIGNED_IN, { launchLogin });
 
     session.redirectToLogin();
     session.redirectToLogin();
-    backForwardRestore(true);
+    await session.logout();
+    await session.logout();
+
+    expect(launchLogin).toHaveBeenCalledTimes(4);
+    expect(navigations).toEqual([]);
+  });
+
+  it("Given un lanceur fourni et une redirection automatique deja faite, When une action explicite suit puis la session est encore perdue, Then seule l'action explicite relance la connexion", async () => {
+    const launchLogin = vi.fn<PortalLoginLauncher>();
+    const { session } = openSession(SESSION_LOST, { launchLogin });
+
+    await failureOf(session.request("/drive/files"));
     session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
+
+    expect(launchLogin).toHaveBeenCalledTimes(2);
+  });
+
+  it("Given un lanceur fourni et une action explicite deja faite, When la session est perdue ensuite, Then la redirection automatique a encore lieu", async () => {
+    const launchLogin = vi.fn<PortalLoginLauncher>();
+    const { session } = openSession(SESSION_LOST, { launchLogin });
+
+    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
 
     expect(launchLogin).toHaveBeenCalledTimes(2);
   });
@@ -651,5 +707,154 @@ describe("US 277 - AC8 : lanceur de connexion et porteur d'identite remplacables
     await failureOf(request("/drive/files"));
 
     expect(backend.requests).toContain("POST /custom/refresh");
+  });
+});
+
+describe("US 277 - correctif 0.6.1 : actions explicites hors garde une seule fois", () => {
+  it("Given une session, When redirectToLogin est appele deux fois, Then le navigateur part deux fois", () => {
+    const { navigations, session } = openSession();
+
+    session.redirectToLogin();
+    session.redirectToLogin();
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une session, When redirectToLogin est appele trois fois, Then le cookie de retour est pose a chaque fois", () => {
+    const { cookies, navigations, session } = openSession();
+
+    session.redirectToLogin();
+    session.redirectToLogin();
+    session.redirectToLogin();
+
+    expect(navigations).toHaveLength(3);
+    expect(redirectCookiesIn(cookies, "auth_redirect")).toHaveLength(3);
+  });
+
+  it("Given un utilisateur connecte, When logout est appele deux fois, Then l'API est appelee et le navigateur part a chaque fois", async () => {
+    const { backend, navigations, session } = openSession();
+
+    await session.logout();
+    await session.logout();
+
+    expect(backend.requests).toEqual(["POST /api/auth/logout", "POST /api/auth/logout"]);
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une redirection automatique deja faite, When redirectToLogin puis logout sont appeles, Then chacun relance la connexion", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
+
+    await failureOf(session.request("/drive/files"));
+    session.redirectToLogin();
+    await session.logout();
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given un redirectToLogin deja fait, When la session est perdue ensuite, Then la redirection automatique a lieu une fois", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
+
+    session.redirectToLogin();
+    await failureOf(session.request("/drive/files"));
+    await failureOf(session.request("/drive/files"));
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given un logout reussi deja fait, When la session est perdue ensuite, Then la redirection automatique a lieu", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
+
+    await session.logout();
+    await failureOf(session.me());
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une deconnexion en 401, When logout est appele, Then le navigateur part une seule fois et la promesse est rejetee avec l'erreur", async () => {
+    const { navigations, session } = openSession({
+      ...SIGNED_IN,
+      "POST /api/auth/logout": apiError(401, "unauthorized"),
+    });
+
+    const error = await failureOf(session.logout());
+    await settle();
+
+    expect(error).toBeInstanceOf(CanopApiError);
+    expect(error).toMatchObject({ status: 401 });
+    expect(navigations).toEqual([LOGIN_TARGET]);
+  });
+
+  it("Given une deconnexion en 401, When une requete en 401 suit, Then la garde n'a pas ete armee et la redirection automatique a lieu", async () => {
+    const { navigations, session } = openSession({
+      ...SESSION_LOST,
+      "POST /api/auth/logout": apiError(401, "unauthorized"),
+    });
+
+    await failureOf(session.logout());
+    await settle();
+    await failureOf(session.request("/drive/files"));
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une deconnexion en 401 appelee deux fois, When logout echoue, Then le navigateur part deux fois", async () => {
+    const { navigations, session } = openSession({
+      ...SIGNED_IN,
+      "POST /api/auth/logout": apiError(401, "unauthorized"),
+    });
+
+    await failureOf(session.logout());
+    await failureOf(session.logout());
+    await settle();
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it.each<[string, Reply, (error: unknown) => void]>([
+    [
+      "en 500",
+      apiError(500, "internal"),
+      (error) => expect(error).toMatchObject({ status: 500, code: "internal" }),
+    ],
+    ["en panne reseau", "network-error", (error) => expect(error).toBeInstanceOf(Error)],
+  ])(
+    "Given une deconnexion %s, When logout est appele, Then le navigateur part et la promesse est rejetee",
+    async (_label, reply, assertError) => {
+      const { navigations, session } = openSession({
+        ...SIGNED_IN,
+        "POST /api/auth/logout": reply,
+      });
+
+      assertError(await failureOf(session.logout()));
+      expect(navigations).toEqual([LOGIN_TARGET]);
+    },
+  );
+
+  it("Given un envoi encore en attente, When l'utilisateur se deconnecte deux fois puis perd sa session, Then chaque etape renvoie vers la connexion", async () => {
+    const { navigations, session } = openSession({
+      ...SESSION_LOST,
+      "GET /api/auth/me": { status: 200, body: PORTAL_USER },
+      "PUT /api/drive/upload": "pending",
+    });
+
+    void session.request("/drive/upload", { method: "PUT", body: "contenu" });
+    await session.logout();
+    expect(navigations).toEqual([LOGIN_TARGET]);
+
+    await session.logout();
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET]);
+
+    await failureOf(session.request("/drive/files"));
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET, LOGIN_TARGET]);
+  });
+
+  it("Given une navigation de changement de compte qui n'aboutit pas, When l'utilisateur reclique puis perd sa session, Then chaque etape renvoie vers la connexion", async () => {
+    const { navigations, session } = openSession(SESSION_LOST);
+
+    session.redirectToLogin();
+    session.redirectToLogin();
+    await failureOf(session.me());
+
+    expect(navigations).toEqual([LOGIN_TARGET, LOGIN_TARGET, LOGIN_TARGET]);
   });
 });

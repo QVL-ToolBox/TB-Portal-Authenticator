@@ -142,16 +142,16 @@ Config (validée dès l'appel, `AuthPortalConfigError` sinon) :
 
 Session renvoyée (`PortalSession`) :
 
-- `request<T>(path, init?)` : appel sous `apiRoot` (`session.request("/acme/files")` vise `/api/acme/files`), refresh automatique sur 401 ; une session perdue (401, 403 `account_disabled` ou `account_pending`, voir `isSessionLostError`) renvoie vers la connexion puis l'erreur est relancée.
-- `me(signal?)`, `logout()` : `logout` appelle l'API puis part vers la connexion, même en cas d'échec ; dans ce cas la redirection a lieu et la promesse est quand même rejetée avec l'erreur de l'appel.
-- `redirectToLogin()` : part vers la connexion une seule fois, réarmée au retour arrière du navigateur (`pageshow` restauré du cache).
+- `request<T>(path, init?)` : appel sous `apiRoot` (`session.request("/acme/files")` vise `/api/acme/files`), refresh automatique sur 401 ; une session perdue (401, 403 `account_disabled` ou `account_pending`, voir `isSessionLostError`) renvoie vers la connexion puis l'erreur est relancée. Cette redirection automatique (comme celle de `me` et de `RequirePortalSession`) n'a lieu qu'une seule fois, réarmée au retour arrière du navigateur (`pageshow` restauré du cache) : des appels en échec simultanés ou React StrictMode ne produisent qu'une navigation.
+- `me(signal?)`, `logout()` : `logout` appelle l'API puis part vers la connexion à chaque appel, même en cas d'échec ; dans ce cas la redirection a lieu et la promesse est quand même rejetée avec l'erreur de l'appel. Un `logout` en 401 ne navigue qu'une fois.
+- `redirectToLogin()` : action explicite (bouton « changer de compte ») : part vers la connexion à chaque appel, hors garde « une seule fois ». Une navigation annulée (`beforeunload` puis « Rester ») peut donc être relancée par un nouveau clic.
 - `cguUrl(anchor?)` : CGU du portail d'auth (`buildCguUrl` de `@canop/ui`).
 
 `RequirePortalSession` (logique dans `usePortalSessionGuard(session, hasAccess)`) charge `me`, renvoie vers la connexion si la session est perdue, appelle `renderForbidden` si `hasAccess` refuse, sinon rend `children` ou `<Outlet />` sous `CurrentUserProvider` (`useCurrentUser<Me>()` de `@canop/ui`). `session` doit être une référence stable (niveau module).
 
 Points de remplacement, tous deux optionnels :
 
-- `launchLogin(options)` : lance la connexion, reçoit `{ authPortalUrl, cookieName, cookieDomain }`. Défaut `cookieLoginLauncher` : pose le cookie de retour et navigue via `buildLoginUrl` de `@canop/ui`. Appelé à travers la garde « une seule fois », réarmée uniquement par le retour arrière du navigateur (`pageshow` restauré du cache) : adapté au lanceur par défaut, qui quitte la page ; un lanceur qui reste sur la page n'est pas relancé avant ce retour arrière.
+- `launchLogin(options)` : lance la connexion, reçoit `{ authPortalUrl, cookieName, cookieDomain }`. Défaut `cookieLoginLauncher` : pose le cookie de retour et navigue via `buildLoginUrl` de `@canop/ui`. Suit la même règle que le lanceur par défaut : gardé « une seule fois » pour la redirection automatique sur session perdue (un lanceur qui reste sur la page n'y est pas relancé avant un retour arrière du navigateur), appelé à chaque fois par `redirectToLogin()` et `logout()`.
 - `identityCarrier({ basePath, refreshPath })` : renvoie la fonction `request` qui porte l'identité. Défaut `cookieIdentityCarrier` : `createApiClient` de `@canop/ui` (cookie de session, refresh sur `refreshPath`). La détection de session perdue s'applique par-dessus.
 
 ## Personnaliser
@@ -239,3 +239,4 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-10-29 — Peer `@canop/ui` élargie à `^1.3.1 || ^2.0.0` (0.5.0) : aucune API utilisée n'est touchée par les ruptures de la 2.0, les portails qui suivent `@canop/ui@latest` installent sans ERESOLVE ; tests et build sur la 2.1.1 (#226).
 - 2026-11-25 — Peer `@canop/ui` passée à `>=1.3.1` (0.5.1), versions majeures futures acceptées ; `@canop/ui` en `latest` en dépendance de développement, les consommateurs déclarent `@canop/auth-portals` en `latest` (#273).
 - 2026-12-11 — Module de session des portails métier (0.6.0) : socle commun Drive/Budgy remonté (`createPortalSession`, `RequirePortalSession`), deux seuls points de remplacement (`launchLogin`, `identityCarrier`) avec le comportement cookie par défaut ; écarts propres à un portail (403 `missing_role`, mode autonome de dev, libellés) laissés au portail ; ajouts seuls, portails d'auth et d'admin inchangés (#277).
+- 2026-12-11 — Garde « une seule fois » réservée à la redirection automatique sur session perdue (0.6.1) ; `redirectToLogin()` et `logout()` relancent la connexion à chaque appel, `logout` appelle l'API hors détection de session perdue pour ne naviguer qu'une fois (#277).

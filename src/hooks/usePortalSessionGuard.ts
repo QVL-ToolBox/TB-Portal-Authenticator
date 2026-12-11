@@ -1,5 +1,6 @@
 import type { UseRouteGuardParams } from "@canop/ui";
 import type { Me } from "../api/authApi";
+import { automaticLoginRedirectOf } from "../session/automaticLoginRedirect";
 import { isSessionLostError } from "../session/isSessionLostError";
 import type { PortalSession } from "../session/portalSessionTypes";
 
@@ -11,6 +12,6 @@ export function usePortalSessionGuard(
     fetchUser: session.me,
     hasAccess,
     isUnauthorizedError: isSessionLostError,
-    onUnauthorized: session.redirectToLogin,
+    onUnauthorized: automaticLoginRedirectOf(session),
   };
 }
