@@ -1,6 +1,6 @@
 # TB-Portal-Authenticator
 
-Paquet `@canop/auth-portals` : socle commun des portails d'authentification QVL (pages, hooks, client API), repris du portail d'authentification existant et rendu agnostique du projet. Publié sur Verdaccio (`https://npm.qvl-project.com/`) et sur [npmjs](https://www.npmjs.com/package/@canop/auth-portals), épinglé par chaque projet. Licence MIT.
+Paquet `@canop/auth-portals` : socle commun des portails d'authentification QVL (pages, hooks, client API), repris du portail d'authentification existant et rendu agnostique du projet. Publié sur Verdaccio (`https://npm.qvl-project.com/`) et sur [npmjs](https://www.npmjs.com/package/@canop/auth-portals), suivi en `latest` par chaque projet. Licence MIT.
 
 Miroir public à chaque release : [GitHub `QVL-ToolBox/TB-Portal-Authenticator`](https://github.com/QVL-ToolBox/TB-Portal-Authenticator) (un commit instantané par version, tag `vX.Y.Z`, sans l'historique Azure). Azure DevOps reste la source (PR, CI).
 
@@ -8,11 +8,13 @@ Exemple d'intégration complet : le dépôt ToolBox [`Authenticator`](https://gi
 
 ## Installation
 
-```bash
-npm install --save-exact @canop/auth-portals@0.5.0
+```json
+"@canop/auth-portals": "latest"
 ```
 
-Peer dependencies, une seule copie chez le consommateur : `@canop/ui` (^1.3.1 ou ^2), `react` (^19), `react-router-dom` (^7), ainsi que les peers de `@canop/ui` (MUI, Emotion, framer-motion). Les deux paquets sont sur npmjs : aucun `.npmrc` n'est requis. Un projet QVL peut cibler Verdaccio en déclarant le scope dans `.npmrc` (`@canop:registry=https://npm.qvl-project.com/`).
+Le consommateur déclare `latest` dans `dependencies` ; la pipeline met la brique à jour.
+
+Peer dependencies, une seule copie chez le consommateur : `@canop/ui` (>=1.3.1), `react` (^19), `react-router-dom` (^7), ainsi que les peers de `@canop/ui` (MUI, Emotion, framer-motion). Les deux paquets sont sur npmjs : aucun `.npmrc` n'est requis. Un projet QVL peut cibler Verdaccio en déclarant le scope dans `.npmrc` (`@canop:registry=https://npm.qvl-project.com/`).
 
 ## Usage
 
@@ -177,3 +179,4 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-10-19 — Personnalisation à trois niveaux (thème, slots `branding.layout` / `branding.footer` / `adminLayout`, headless) et portail admin `createAdminApp` remonté du portail admin existant ; client HTTP unique par portail admin ; en-têtes de sécurité posés par défaut par `startPortalServer` (jeu de la gateway), `createPortalServer` inchangé (D2).
 - 2026-10-19 — Dépôt renommé `AuthPortals` → `TB-Portal-Authenticator` (l'ancienne URL `_git/AuthPortals` ne redirige pas) ; nom du paquet npm `@canop/auth-portals` inchangé.
 - 2026-10-29 — Peer `@canop/ui` élargie à `^1.3.1 || ^2.0.0` (0.5.0) : aucune API utilisée n'est touchée par les ruptures de la 2.0, les portails qui suivent `@canop/ui@latest` installent sans ERESOLVE ; tests et build sur la 2.1.1 (#226).
+- 2026-11-25 — Peer `@canop/ui` passée à `>=1.3.1` (0.5.1), versions majeures futures acceptées ; `@canop/ui` en `latest` en dépendance de développement, les consommateurs déclarent `@canop/auth-portals` en `latest` (#273).

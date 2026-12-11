@@ -6,6 +6,18 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et ce paquet adhère au [Semantic Versioning](https://semver.org/lang/fr/). La version publiée est celle
 de `package.json` : ce fichier n'est pas lu par la pipeline.
 
+## [Non publié]
+
+## [0.5.1] - 2026-11-25
+
+### Ajouté
+
+- Pipeline : tag de build `qvl-release` après la publication sur Verdaccio. Les portails qui suivent `@canop/auth-portals` en `latest` (ressource de pipeline `authportals`) se reconstruisent et se redéploient sur la nouvelle version.
+
+### Modifié
+
+- peerDependency `@canop/ui` passée à `>=1.3.1` : les versions majeures futures sont acceptées. `@canop/ui` en `latest` en dépendance de développement. Code inchangé (#273).
+
 ## [0.5.0] - 2026-10-29
 
 ### Modifié
