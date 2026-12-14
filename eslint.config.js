@@ -28,4 +28,41 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  {
+    files: ["src/mobile/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "react",
+                "react/*",
+                "react-dom",
+                "react-dom/*",
+                "react-router",
+                "react-router/*",
+                "react-router-dom",
+                "react-router-dom/*",
+                "@canop/ui",
+                "@canop/ui/*",
+                "../*",
+              ],
+              message: "Client mobile : TypeScript pur, sans React, @canop/ui ni le reste de src",
+            },
+          ],
+        },
+      ],
+      "no-restricted-globals": [
+        "error",
+        "window",
+        "document",
+        "localStorage",
+        "sessionStorage",
+        "navigator",
+        "location",
+      ],
+    },
+  },
 );

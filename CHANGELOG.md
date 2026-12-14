@@ -8,6 +8,20 @@ de `package.json` : ce fichier n'est pas lu par la pipeline.
 
 ## [Non publié]
 
+## [0.7.0] - 2026-12-14
+
+### Ajouté
+
+- Sous-export `@canop/auth-portals/mobile` (`dist/mobile`), client des applications natives en TypeScript pur, sans React, `@canop/ui` ni API du navigateur (#302) :
+  - `createMobileSession(config)` : `login` (navigateur système, PKCE S256, `state` vérifié, un seul flux à la fois), `request` (Bearer, `credentials: "omit"`, rafraîchissement à vol unique et un seul rejeu sur 401), `logout` (révocation puis effacement local, même en cas d'échec ; un `login` en cours est invalidé, `login_superseded` ; un nouveau `login` révoque au mieux la session précédente), `isLoggedIn`, `revokeDevice` ;
+  - adaptateurs `SecureStore`, `BrowserLauncher`, `PkceCrypto` (défaut WebCrypto), `fetch` injectable ; access token et identifiant d'appareil en mémoire seulement, refresh token et secret d'appareil seuls dans le `SecureStore` ;
+  - écritures du `SecureStore` sérialisées et liées à la session en cours : rien d'un `login` ou d'un rafraîchissement supplanté par `logout` ou `revokeDevice` ne survit ; rejet de l'adaptateur traduit en `storage_error` ; requêtes en `redirect: "error"` ;
+  - `MobileAuthError` (`status`, `code`, `cause` éventuelle), types `MobileApiErrorCode` et `MobileClientErrorCode`.
+
+### Modifié
+
+- `peerDependenciesMeta` : `@canop/ui`, `react` et `react-router-dom` optionnelles (inutiles au client mobile ; les portails les déclarent déjà). Point d'entrée `.` et `./server` inchangés (#302).
+
 ## [0.6.1] - 2026-12-11
 
 ### Corrigé

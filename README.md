@@ -200,6 +200,77 @@ startPortalServer({
 - `createPortalServer({ service, gatewayUrl, distDir, gatewayTimeoutMs })` renvoie le `RequestListener` sans écouter (tests `supertest`, serveur `http` maison).
 - Le déploiement du portail doit embarquer `node_modules` (ou lancer `npm ci --omit=dev`) : le serveur n'est plus un fichier autonome.
 
+## Client mobile (`@canop/auth-portals/mobile`)
+
+Sous-export en TypeScript pur pour les applications natives (React Native / Hermes, Capacitor, Node) : aucun import de `react`, `react-router-dom`, `@canop/ui` ni du reste du paquet, aucune API du navigateur (`window`, `document`, `localStorage` ; règles ESLint sur `src/mobile/**`). Il n'est pas branché dans `createPortalSession`, qui reste web. `@canop/ui`, `react` et `react-router-dom` sont des peers optionnelles : une application mobile ne les installe pas. Connexion par le navigateur du téléphone (code d'autorisation + PKCE S256) contre les routes `/v1/oauth/*` de TB-Api-Auth, puis jetons dans le corps JSON, sans cookie.
+
+Exemple d'intégration (Expo ; avec Capacitor, mêmes adaptateurs sur un plugin de stockage sécurisé et `@capacitor/browser`, WebCrypto étant disponible par défaut) :
+
+```ts
+import { createMobileSession, type PkceCrypto, type SecureStore } from "@canop/auth-portals/mobile";
+import * as Crypto from "expo-crypto";
+import * as ExpoSecureStore from "expo-secure-store";
+import * as WebBrowser from "expo-web-browser";
+
+const keychain = { keychainAccessible: ExpoSecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+
+const store: SecureStore = {
+  get: (key) => ExpoSecureStore.getItemAsync(key, keychain),
+  set: (key, value) => ExpoSecureStore.setItemAsync(key, value, keychain),
+  remove: (key) => ExpoSecureStore.deleteItemAsync(key, keychain),
+};
+
+const crypto: PkceCrypto = {
+  randomBytes: (length) => Crypto.getRandomBytes(length),
+  sha256: async (text) =>
+    new Uint8Array(
+      await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, new TextEncoder().encode(text)),
+    ),
+};
+
+export const session = createMobileSession({
+  apiRoot: "https://app.example.invalid/api",
+  clientId: "example-android",
+  redirectUri: "com.example.app:/oauth/callback",
+  store,
+  crypto,
+  openBrowser: async (url, redirectUri) => {
+    const result = await WebBrowser.openAuthSessionAsync(url, redirectUri);
+    if (result.type !== "success") throw new Error(result.type);
+    return result.url;
+  },
+});
+
+await session.login();
+const me = await session.request<{ email: string }>("/auth/v1/me");
+await session.logout();
+```
+
+Session (`MobileSession`, créée par `createMobileSession(config)`) :
+
+- `login()` : ouvre l'autorisation dans le navigateur, vérifie le retour puis échange le code (`POST ${apiRoot}/auth/v1/oauth/token`, avec le secret d'appareil s'il est connu). Un seul flux à la fois : des appels simultanés partagent le même. Navigateur fermé ou adaptateur en échec : `browser_cancelled`. Un `logout()` (ou la révocation de l'appareil courant) pendant le flux l'invalide et `login()` rejette avec `login_superseded` : aucun échange si l'invalidation précède le retour du navigateur ; sinon les jetons ne sont pas enregistrés et sont révoqués au mieux. Un `login()` réussi alors qu'une session existait révoque au mieux le refresh token précédent et écarte tout rafraîchissement plus ancien encore en vol.
+- `request<T>(path, init?)` : `path` commence par un seul `/` et ne contient pas de barre oblique inverse (sinon `invalid_path`), relatif à `apiRoot` ; `Authorization: Bearer`, `credentials: "omit"`, `redirect: "error"` (une redirection de l'API donne `network_error`), en-tête `Cookie` retiré. Sans access token en mémoire, ou sur 401, un rafraîchissement puis un seul rejeu. Corps JSON rendu (vide : `undefined`), erreur HTTP : `MobileAuthError` avec le `status` et l'`error` du corps.
+- Rafraîchissement : à vol unique (requêtes concurrentes en 401 = un seul `POST /oauth/token`), nouveau refresh token persisté avant tout usage. `invalid_grant` : refresh token effacé (secret d'appareil gardé), erreur remontée ; rappeler `login()`.
+- `logout()` : clôt la session sans attendre le navigateur (un `login()` ou un rafraîchissement en cours n'enregistre plus rien et révoque au mieux les jetons qu'il reçoit ; un nouveau `login()` démarre un flux neuf), efface aussitôt le refresh token stocké et l'access token, et révoque ce refresh token (`POST /oauth/revoke`). Un échec de l'effacement ou de la révocation est rejeté à l'appelant en `MobileAuthError`, sans masquer l'autre. Le secret d'appareil est gardé.
+- Écritures du `SecureStore` : sérialisées et conditionnées à la session en cours (aucune écriture d'un flux supplanté par `logout()` ou `revokeDevice()` ne survit). Si une écriture de jetons échoue, le refresh token stocké est effacé au mieux (l'ancien est déjà consommé côté API), le jeton reçu révoqué au mieux, puis `storage_error` est rejetée.
+- `isLoggedIn()` : un refresh token est stocké.
+- `revokeDevice(deviceId)` : `DELETE ${apiRoot}/auth/v1/me/devices/{deviceId}` en Bearer (404 `not_found` si l'appareil n'est pas à l'utilisateur, 400 pour le dernier appareil d'un compte restreint). L'identifiant de l'appareil courant est gardé en mémoire depuis la dernière réponse de jetons (après un redémarrage, l'envoi rafraîchit d'abord, il est donc connu avant la comparaison) ; si c'est l'appareil courant, refresh token et secret d'appareil sont effacés.
+
+Adaptateurs fournis par l'application :
+
+- `SecureStore` (`get`, `set`, `remove`, asynchrones) : stockage adossé au trousseau matériel (Keychain `…ThisDeviceOnly`, Android Keystore), exclu des sauvegardes. Seuls le refresh token et le secret d'appareil y sont écrits, sous `canop.auth.<clientId>.refreshToken` et `canop.auth.<clientId>.deviceSecret` ; l'access token, l'identifiant d'appareil, le vérificateur PKCE et le `state` restent en mémoire.
+- `BrowserLauncher(url, redirectUri)` : ouvre `url` dans le navigateur système ou ses onglets intégrés (`ASWebAuthenticationSession`, Custom Tabs), jamais une WebView embarquée, et résout avec l'URL de retour qui commence par `redirectUri`.
+- `PkceCrypto` (optionnel, `randomBytes(length)` CSPRNG et `sha256(text)`) : défaut `globalThis.crypto` (WebCrypto : Node, Capacitor) ; sans WebCrypto (Hermes), `MobileAuthError` `crypto_unavailable` à la création : fournir un adaptateur (par exemple sur `expo-crypto`).
+
+Config (`MobileSessionConfig`, validée à la création, `MobileAuthError` `invalid_config` sinon) : `apiRoot` (`https://`, sans identifiants, requête ni fragment ; `http://127.0.0.1` et `http://[::1]` admis ; l'auth est sous `${apiRoot}/auth/v1`), `clientId` (`[a-z0-9._-]{3,64}`, déclaré côté API ; le libellé de l'appareil vient du `name` du client côté API), `redirectUri` (exacte, déclarée côté API : `https://<hôte>/<chemin>` sans identifiants, hôte en minuscules, chemin non vide et sans port `:443` explicite (l'URL de retour est comparée exactement : une URI que le système normaliserait n'aboutirait jamais), ou schéma privé en nom de domaine inversé contenant au moins un `.`, par exemple `com.example.app:/oauth/callback` (ce qui exclut `http`, `javascript`, `data`, `file`, `about`, `blob`, `intent`…) ; sans `*`, `?`, `#`, `%`, `\`, `@`, `;`, `,`, `'`, `"`, espace ni caractère de contrôle), `store`, `openBrowser`, `fetch` (défaut `globalThis.fetch`), `crypto`.
+
+Connexion : vérificateur PKCE de 32 octets aléatoires (43 caractères base64url), challenge S256, `state` de 32 octets, gardés en mémoire le temps du flux. L'URL de retour n'est acceptée que si sa partie avant `?` est exactement `redirectUri`, que `state` est présent une seule fois et égal (comparaison à temps constant) et que `code` est présent une seule fois, sans `error`. Un retour `error=…` termine le flux sans échange : `code` vaut l'erreur reçue si elle est `access_denied`, `invalid_request` ou `unsupported_response_type`, sinon `invalid_callback`.
+
+`MobileAuthError` : `status` (code HTTP, `0` pour une erreur côté client) et `code` :
+
+- `MobileApiErrorCode`, `error` du corps `{ error, message }` de l'API : `invalid_request`, `invalid_client`, `invalid_grant`, `unsupported_grant_type`, `device_not_allowed` (compte restreint, appareil inconnu, à l'échange), `too_many_requests`, `unauthorized`, `not_found` ; `undefined` si le corps d'erreur est illisible ;
+- `MobileClientErrorCode` : `invalid_config`, `crypto_unavailable`, `invalid_crypto_output`, `redirect_mismatch`, `state_mismatch`, `invalid_callback`, `access_denied`, `invalid_request`, `unsupported_response_type` (retour du navigateur), `browser_cancelled`, `login_superseded`, `storage_error` (rejet de l'adaptateur `SecureStore`, message sans valeur ; au `logout`, si la révocation a aussi échoué, son erreur est dans `cause`), `network_error` (API injoignable ; une annulation par `AbortSignal` reste une `AbortError`), `invalid_response` (succès au corps illisible ou incomplet), `not_logged_in`, `invalid_path`.
+
 ## Routes
 
 `/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (ancre `#mentions-legales`), `/account` — voir `AUTH_PORTAL_PATHS`.
@@ -212,7 +283,7 @@ Libellés des portails : chaque portail déclaré côté Auth s'affiche sous le 
 
 ## Développement
 
-`npm run build` (tsc + Vite lib, ESM + `.d.ts` ; puis `tsc -p tsconfig.server.json` pour `dist/server`), `npm run lint`, `npm run format:check`, `npm test`. Le code de `src/server/` est du Node pur (`tsconfig.server.json`, NodeNext, imports relatifs en `.js`), exclu de `tsconfig.app.json`.
+`npm run build` (tsc + Vite lib, ESM + `.d.ts`, entrées `src/index.ts` et `src/mobile/index.ts` ; puis `tsc -p tsconfig.server.json` pour `dist/server`), `npm run lint`, `npm run format:check`, `npm test`. Le code de `src/server/` est du Node pur (`tsconfig.server.json`, NodeNext, imports relatifs en `.js`), exclu de `tsconfig.app.json`.
 
 ## Publication
 
@@ -240,3 +311,4 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-11-25 — Peer `@canop/ui` passée à `>=1.3.1` (0.5.1), versions majeures futures acceptées ; `@canop/ui` en `latest` en dépendance de développement, les consommateurs déclarent `@canop/auth-portals` en `latest` (#273).
 - 2026-12-11 — Module de session des portails métier (0.6.0) : socle commun Drive/Budgy remonté (`createPortalSession`, `RequirePortalSession`), deux seuls points de remplacement (`launchLogin`, `identityCarrier`) avec le comportement cookie par défaut ; écarts propres à un portail (403 `missing_role`, mode autonome de dev, libellés) laissés au portail ; ajouts seuls, portails d'auth et d'admin inchangés (#277).
 - 2026-12-11 — Garde « une seule fois » réservée à la redirection automatique sur session perdue (0.6.1) ; `redirectToLogin()` et `logout()` relancent la connexion à chaque appel, `logout` appelle l'API hors détection de session perdue pour ne naviguer qu'une fois (#277).
+- 2026-12-14 — Client mobile en sous-export `./mobile` du même paquet, TypeScript pur et adaptateurs injectés (`SecureStore`, `BrowserLauncher`, `PkceCrypto`), non branché dans `createPortalSession` ; peers React et `@canop/ui` optionnelles ; ajouts seuls, bundle web inchangé (#302).

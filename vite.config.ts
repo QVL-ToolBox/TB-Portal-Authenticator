@@ -14,7 +14,7 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: ["src/index.ts"],
+      entry: ["src/index.ts", "src/mobile/index.ts"],
       formats: ["es"],
     },
     sourcemap: true,
@@ -46,7 +46,7 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],
           include: ["src/**/*.test.{ts,tsx}"],
-          exclude: [...configDefaults.exclude, "src/server/**"],
+          exclude: [...configDefaults.exclude, "src/server/**", "src/mobile/**"],
         },
       },
       {
@@ -55,6 +55,14 @@ export default defineConfig({
           name: "server",
           environment: "node",
           include: ["src/server/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "mobile",
+          environment: "node",
+          include: ["src/mobile/**/*.test.ts"],
         },
       },
     ],
