@@ -3,7 +3,10 @@ import { useLocation } from "react-router-dom";
 import { useAuthPortal } from "../config/AuthPortalContext";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
 
-const LEGAL_PAGE_PATHS: readonly string[] = Object.values(LEGAL_PATHS);
+const LEGAL_PAGE_PATHS: readonly string[] = [
+  ...Object.values(LEGAL_PATHS),
+  AUTH_PORTAL_PATHS.legalInfo,
+];
 
 export function useAuthLegalLinks() {
   const { t } = useTranslation();
@@ -22,5 +25,9 @@ export function useAuthLegalLinks() {
     ...configuredLinks,
   ];
 
-  return { links, keepCurrentPageOpen: !LEGAL_PAGE_PATHS.includes(pathname) };
+  return {
+    links,
+    onLegalInfoPage: pathname === AUTH_PORTAL_PATHS.legalInfo,
+    keepCurrentPageOpen: !LEGAL_PAGE_PATHS.includes(pathname),
+  };
 }

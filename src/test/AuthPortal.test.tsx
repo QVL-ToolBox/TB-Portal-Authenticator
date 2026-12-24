@@ -85,6 +85,7 @@ describe("routage du portail", () => {
       forgotPassword: "/forgot-password",
       resetPassword: "/reset-password",
       pending: "/pending",
+      legalInfo: "/informations-legales",
       cgu: "/cgu",
       legalNotice: "/mentions-legales",
       privacy: "/confidentialite",

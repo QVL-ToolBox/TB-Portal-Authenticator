@@ -6,6 +6,16 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et ce paquet adhère au [Semantic Versioning](https://semver.org/lang/fr/). La version publiée est celle
 de `package.json` : ce fichier n'est pas lu par la pipeline.
 
+## [0.9.0] - 2026-12-24
+
+### Ajouté
+
+- Page publique `/informations-legales` : le choix entre CGU, mentions légales, confidentialité et cookies. C'est la destination du bouton « i » des applis sur mobile. Sans `legal`, seules les CGU et les mentions légales sont proposées. Export `LegalInfoPage`, chemin `AUTH_PORTAL_PATHS.legalInfo`, textes fr/en `auth.legalInfo.*` surchargeables par `messages` (#437).
+
+### Modifié
+
+- Portail admin : avec le pied de page par défaut, le menu des réglages mobile n'a plus de bouton « i » séparé vers les CGU, déjà présentes dans les liens légaux. Il reste avec un `branding.footer` sur mesure (#437).
+
 ## [0.8.0] - 2026-12-24
 
 ### Ajouté

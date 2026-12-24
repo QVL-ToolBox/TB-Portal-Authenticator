@@ -7,6 +7,7 @@ export const AUTH_PORTAL_PATHS = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   pending: "/pending",
+  legalInfo: "/informations-legales",
   cgu: LEGAL_PATHS.cgu,
   legalNotice: LEGAL_PATHS.notice,
   privacy: LEGAL_PATHS.privacy,

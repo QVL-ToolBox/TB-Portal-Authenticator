@@ -8,6 +8,11 @@ export const legalPagesMessages: Record<CanopLocale, CanopMessages> = {
     "auth.legal.editor.address.label": "Adresse",
     "auth.register.privacy.intro": "L'utilisation de vos données est expliquée dans la",
     "auth.register.privacy.linkText": "Politique de confidentialité",
+    "auth.legalInfo.title": "Informations légales",
+    "auth.legalInfo.cgu": "Les règles d'utilisation du service",
+    "auth.legalInfo.notice": "Qui édite et héberge le site",
+    "auth.legalInfo.privacy": "Vos données et vos droits",
+    "auth.legalInfo.cookies": "Ce qui est gardé dans votre navigateur",
     "auth.privacy.title": "Politique de confidentialité",
     "auth.privacy.controller.title": "1. Qui est responsable de vos données",
     "auth.privacy.controller.body":
@@ -121,6 +126,11 @@ export const legalPagesMessages: Record<CanopLocale, CanopMessages> = {
     "auth.legal.editor.address.label": "Address",
     "auth.register.privacy.intro": "How your data is used is explained in the",
     "auth.register.privacy.linkText": "Privacy Policy",
+    "auth.legalInfo.title": "Legal information",
+    "auth.legalInfo.cgu": "The rules for using the service",
+    "auth.legalInfo.notice": "Who publishes and hosts the site",
+    "auth.legalInfo.privacy": "Your data and your rights",
+    "auth.legalInfo.cookies": "What is kept in your browser",
     "auth.privacy.title": "Privacy Policy",
     "auth.privacy.controller.title": "1. Who is responsible for your data",
     "auth.privacy.controller.body":

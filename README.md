@@ -177,7 +177,7 @@ Trois niveaux, du plus simple au plus libre :
 
 ## Pages légales
 
-Quatre pages publiques, qui n'appellent jamais `/me` : `/cgu`, `/mentions-legales`, `/confidentialite`, `/cookies`. Les liens sont affichés sous chaque page ; hors des pages légales, ils ouvrent un nouvel onglet pour garder la saisie en cours.
+Quatre pages publiques, qui n'appellent jamais `/me` : `/cgu`, `/mentions-legales`, `/confidentialite`, `/cookies`. `/informations-legales` laisse choisir entre elles, c'est la destination du bouton « i » des applis sur mobile ; sans `legal`, elle ne propose que les CGU et les mentions légales. Les liens sont affichés sous chaque page ; hors des pages légales, ils ouvrent un nouvel onglet pour garder la saisie en cours.
 
 Les informations du projet vivent dans `legal.json`, à la racine du portail :
 
@@ -354,7 +354,7 @@ Connexion : vérificateur PKCE de 32 octets aléatoires (43 caractères base64ur
 
 ## Routes
 
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (l'ancienne ancre `/cgu#mentions-legales` redirige), `/mentions-legales`, `/confidentialite` et `/cookies` (avec `legal`), `/account`, `/account-deleted` — voir `AUTH_PORTAL_PATHS`.
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (l'ancienne ancre `/cgu#mentions-legales` redirige), `/informations-legales`, `/mentions-legales`, `/confidentialite` et `/cookies` (avec `legal`), `/account`, `/account-deleted` — voir `AUTH_PORTAL_PATHS`.
 
 Portail admin (`createAdminApp`) : `/forbidden`, `/dashboard`, `/users`, `/roles`, `/portals` — voir `ADMIN_APP_PATHS` et « Portail admin ».
 

@@ -3,7 +3,8 @@ import { useAuthLegalLinks } from "../hooks/useAuthLegalLinks";
 import { AppLink } from "./AppLink";
 
 export function AuthLegalLinks() {
-  const { links, keepCurrentPageOpen } = useAuthLegalLinks();
+  const { links, keepCurrentPageOpen, onLegalInfoPage } = useAuthLegalLinks();
+  if (onLegalInfoPage) return null;
 
   return (
     <Stack padding="md">

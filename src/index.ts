@@ -98,6 +98,7 @@ export { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 export { ResetPasswordPage } from "./pages/ResetPasswordPage";
 export { PendingValidationPage } from "./pages/PendingValidationPage";
 export { CguPage } from "./pages/CguPage";
+export { LegalInfoPage } from "./pages/LegalInfoPage";
 export { LegalNoticePage } from "./pages/LegalNoticePage";
 export { PrivacyPage } from "./pages/PrivacyPage";
 export { CookiesPage } from "./pages/CookiesPage";

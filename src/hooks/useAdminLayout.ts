@@ -21,7 +21,7 @@ export function useAdminLayout() {
     title: t("auth.admin.brand"),
     userName: me.name,
     onLogout: logout,
-    infoHref: session.cguUrl(),
+    infoHref: footer === undefined ? undefined : session.cguUrl(),
     footer: footer === undefined ? DEFAULT_FOOTER : footer,
   };
 }

@@ -6,6 +6,7 @@ import { AccountPage } from "../pages/AccountPage";
 import { CguPage } from "../pages/CguPage";
 import { CookiesPage } from "../pages/CookiesPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
+import { LegalInfoPage } from "../pages/LegalInfoPage";
 import { LegalNoticePage } from "../pages/LegalNoticePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PendingValidationPage } from "../pages/PendingValidationPage";
@@ -31,6 +32,7 @@ export function AuthPortalRoutes() {
         <Route path={AUTH_PORTAL_PATHS.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={AUTH_PORTAL_PATHS.resetPassword} element={<ResetPasswordPage />} />
         <Route path={AUTH_PORTAL_PATHS.pending} element={<PendingValidationPage />} />
+        <Route path={AUTH_PORTAL_PATHS.legalInfo} element={<LegalInfoPage />} />
         <Route path={AUTH_PORTAL_PATHS.cgu} element={<CguPage />} />
         <Route path={AUTH_PORTAL_PATHS.legalNotice} element={<LegalNoticePage />} />
         {legal && (
