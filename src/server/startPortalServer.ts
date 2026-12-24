@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import { checkLegalIdentity } from "./checkLegalIdentity.js";
 import { createPortalServer } from "./createPortalServer.js";
 import type { StartPortalServerOptions } from "./portalServerOptions.js";
 
@@ -8,8 +9,10 @@ export function startPortalServer({
   port,
   host = LOOPBACK_HOST,
   securityHeaders = true,
+  legal,
   ...options
 }: StartPortalServerOptions): Server {
+  checkLegalIdentity(options.service, legal);
   const server = createServer(createPortalServer({ ...options, securityHeaders }));
 
   return server.listen(port, host, () => {

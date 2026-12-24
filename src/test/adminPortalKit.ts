@@ -7,6 +7,12 @@ import { captureDocumentNavigation, jsonResponse } from "./authPortalTestKit";
 export const AUTH_PORTAL_URL = "https://auth.example.test";
 export const LOGIN_TARGET = `${AUTH_PORTAL_URL}/login?redirect=1`;
 export const CGU_URL = `${AUTH_PORTAL_URL}/cgu`;
+export const LEGAL_URLS = [
+  CGU_URL,
+  `${AUTH_PORTAL_URL}/mentions-legales`,
+  `${AUTH_PORTAL_URL}/confidentialite`,
+  `${AUTH_PORTAL_URL}/cookies`,
+];
 
 export const ADMIN_CONFIG: AdminPortalConfig = {
   appName: "Acme Admin",

@@ -11,6 +11,7 @@ import {
   apiError,
   CGU_URL,
   currentPath,
+  LEGAL_URLS,
   linksTo,
   LOGIN_TARGET,
   meWithRoles,
@@ -161,8 +162,7 @@ describe("createAdminApp - pied de page", () => {
     renderAdminApp(ADMIN_CONFIG, ADMIN);
 
     await expectDashboard();
-    expect(linksTo(CGU_URL).length).toBeGreaterThan(0);
-    expect(linksTo(`${CGU_URL}#mentions-legales`).length).toBeGreaterThan(0);
+    for (const url of LEGAL_URLS) expect(linksTo(url).length).toBeGreaterThan(0);
   });
 
   it("Given un branding.footer, When un administrateur ouvre le portail, Then il remplace les liens legaux par defaut", async () => {
@@ -173,16 +173,14 @@ describe("createAdminApp - pied de page", () => {
 
     await expectDashboard();
     expect(screen.getByTestId("acme-footer")).toHaveTextContent("Acme SAS");
-    expect(linksTo(CGU_URL)).toHaveLength(0);
-    expect(linksTo(`${CGU_URL}#mentions-legales`)).toHaveLength(0);
+    for (const url of LEGAL_URLS) expect(linksTo(url)).toHaveLength(0);
   });
 
   it("Given branding.footer null, When un administrateur ouvre le portail, Then aucun pied de page n'est affiche", async () => {
     renderAdminApp({ ...ADMIN_CONFIG, branding: { footer: null } }, ADMIN);
 
     await expectDashboard();
-    expect(linksTo(CGU_URL)).toHaveLength(0);
-    expect(linksTo(`${CGU_URL}#mentions-legales`)).toHaveLength(0);
+    for (const url of LEGAL_URLS) expect(linksTo(url)).toHaveLength(0);
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
 });

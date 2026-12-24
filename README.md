@@ -14,7 +14,7 @@ Exemple d'intégration complet : le dépôt ToolBox [`Authenticator`](https://gi
 
 Le consommateur déclare `latest` dans `dependencies` ; la pipeline met la brique à jour.
 
-Peer dependencies, une seule copie chez le consommateur : `@canop/ui` (>=1.3.1), `react` (^19), `react-router-dom` (^7), ainsi que les peers de `@canop/ui` (MUI, Emotion, framer-motion). Les deux paquets sont sur npmjs : aucun `.npmrc` n'est requis. Un projet QVL peut cibler Verdaccio en déclarant le scope dans `.npmrc` (`@canop:registry=https://npm.qvl-project.com/`).
+Peer dependencies, une seule copie chez le consommateur : `@canop/ui` (>=3.0.0), `react` (^19), `react-router-dom` (^7), ainsi que les peers de `@canop/ui` (MUI, Emotion, framer-motion). Les deux paquets sont sur npmjs : aucun `.npmrc` n'est requis. Un projet QVL peut cibler Verdaccio en déclarant le scope dans `.npmrc` (`@canop:registry=https://npm.qvl-project.com/`).
 
 ## Usage
 
@@ -46,11 +46,12 @@ createRoot(document.getElementById("root")!).render(
 - `appName` (requis, non vide) : nom affiché dans l'en-tête, le titre d'onglet et les CGU.
 - `terms` (requis) : `version` non vide, `effectiveDate` au format `AAAA-MM-JJ` et date réelle, `services` listés dans les CGU (défaut `["authenticator"]`).
 - `terms.sections` (défaut `defaultCguSections(services)`) : sections des CGU, dans l'ordre d'affichage. `{ key, kind: "text" }` lit `auth.cgu.<key>.title` et `.body` ; `{ key, kind: "list", items }` lit `.title`, `.intro` puis `auth.cgu.<key>.<item>` pour chaque item. Les textes viennent de `messages` (`{appName}` interpolé) ; clés et items en lettres, chiffres, `_` ou `-`, clés uniques, liste non vide. `services` n'alimente que les sections par défaut : pour en garder une partie, partir de `defaultCguSections(services)` (exporté).
+- `legal` (facultatif) : mentions légales, politique de confidentialité et page cookies. Voir « Pages légales ».
 - `apiBasePath` (défaut `/api/auth`) : API d'auth derrière la gateway, chemin relatif commençant par un seul `/`. Le refresh de session vise toujours `${apiBasePath}/refresh`.
 - `admin` (booléen, défaut `false`) : monte les pages admin `/users`, `/roles` et `/portals`. À activer (`admin: true`) uniquement dans un portail admin ; sans l'option, ces chemins tombent sur la route inconnue (redirection vers `/login`). Une valeur non booléenne lève une `AuthPortalConfigError`.
 - `adminApiBasePath` (défaut `apiBasePath`) : préfixe des seuls appels admin (`/users`, `/roles`, `/portals`), même validation que `apiBasePath`. Pour un portail admin derrière la gateway, `/api/admin` est recommandé (filtrage `/validate` de la gateway en plus du contrôle `PortalAdmin` d'Auth) ; le refresh reste sur l'API d'auth, jamais sous le chemin admin.
 - `branding.logo`, `header`, `maxWidth`, `showUtilities` : props du `Layout` de `@canop/ui` (logo par défaut : icône `home`).
-- `branding.layout` (composant `{ children }`) : remplace le `Layout` de `@canop/ui` autour des pages ; `branding.footer` (`ReactNode`) : affiché sous chaque page. Voir « Personnaliser ».
+- `branding.layout` (composant `{ children }`) : remplace le `Layout` de `@canop/ui` autour des pages ; `branding.footer` (`ReactNode`) : affiché sous chaque page, après les liens légaux. Voir « Personnaliser ».
 - `branding.animatedShapes` (défaut `true`) : formes animées du fond.
 - `branding.theme` (défaut `{ defaultMode: "system" }`) : props de `CanopThemeProvider` (`defaultMode`, `mode`, `storageKey`, `season`, `seasonalDecor`).
 - `messages`, `defaultLocale` (`fr` ou `en`, défaut `fr`) : surcharge des textes fr/en d'`authPortalMessages` (marque, services des CGU, mentions légales `auth.legal.*`).
@@ -92,7 +93,7 @@ createRoot(document.getElementById("root")!).render(
 - `apiBasePath` (défaut `/api/auth`) : `me`, `logout` et `refresh`. `adminApiBasePath` (défaut `/api/admin`) : appels admin. Un seul client HTTP sert les deux, donc un seul refresh à la fois.
 - `adminRole` (défaut `admin`) : rôle exigé par la garde. Non connecté (401, `account_disabled`, `account_pending`) : redirection unique vers la connexion ; connecté sans le rôle : `/forbidden`.
 - `branding.theme`, `messages`, `defaultLocale` : comme pour le portail d'auth (textes `auth.admin.*`).
-- `branding.footer` (défaut : liens CGU et mentions légales du portail d'auth, `LegalLinks` de `@canop/ui`) ; `null` pour aucun pied de page.
+- `branding.footer` (défaut : liens CGU, mentions légales, confidentialité et cookies du portail d'auth, `LegalLinks` de `@canop/ui` ; les deux derniers exigent `legal` côté portail d'auth) ; `null` pour aucun pied de page.
 - `adminLayout` (composant `{ children }`) : remplace `AdminLayout` (`PageScaffold` de `@canop/ui`).
 - `redirect.cookieName` (défaut `auth_redirect`), `redirect.cookieDomain` : identiques à ceux du portail d'auth.
 
@@ -174,6 +175,72 @@ Trois niveaux, du plus simple au plus libre :
 
 3. **Headless** : composer ses propres routes avec `AuthPortalShell` / `AdminPortalShell` (config résolue par `resolveAuthPortalConfig` / `resolveAdminPortalConfig`), ou `AuthPortalProvider` / `AdminPortalProvider` + ses écrans, en réutilisant les pages (`DashboardPage`, `UsersPage`…), `RequireAdmin` et les hooks (`useLogin`, `useRequireAdmin`, `useCurrentAdmin`, `useAdminNav`, `useAdminPortalNav`, `useDashboardPage`, `useRegistrationSetting`, `useTraffic`…).
 
+## Pages légales
+
+Quatre pages publiques, qui n'appellent jamais `/me` : `/cgu`, `/mentions-legales`, `/confidentialite`, `/cookies`. Les liens sont affichés sous chaque page ; hors des pages légales, ils ouvrent un nouvel onglet pour garder la saisie en cours.
+
+Les informations du projet vivent dans `legal.json`, à la racine du portail :
+
+```json
+{
+  "editor": { "name": "", "address": "" },
+  "contact": { "email": "" },
+  "publicationDirector": "",
+  "host": { "name": "", "address": "", "contact": "" },
+  "retention": { "backupDays": 14 }
+}
+```
+
+- Tous ces champs sont obligatoires. `backupDays` : nombre de jours pendant lesquels une donnée supprimée reste dans les sauvegardes.
+- Facultatifs, la ligne n'est pas affichée s'ils manquent : `editor.legalForm`, `editor.shareCapital`, `editor.registration`, `editor.vat`, `contact.phone`.
+- `retention.loginHistoryMonths` (facultatif) : à remplir **seulement si** l'API d'auth efface vraiment les connexions après ce délai. Absent, la page dit qu'elles sont gardées jusqu'à la suppression du compte, ce qui exige TB-Api-Auth avec #439.
+
+```tsx
+import legalIdentity from "../legal.json";
+
+createAuthApp({
+  appName: "Acme",
+  terms: { version: "v2", effectiveDate: "2027-01-15" },
+  legal: { identity: legalIdentity, cookiePrefix: "acme", effectiveDate: "2027-01-15" },
+});
+```
+
+- `cookiePrefix` : le `token.cookie_prefix` de l'API d'auth (minuscules et chiffres). Le nom du cookie de retour vient de `redirect.cookieName`.
+- `effectiveDate` : date des pages confidentialité et cookies, `AAAA-MM-JJ`.
+- Sans `legal`, `/confidentialite` et `/cookies` ne sont ni montées ni liées, et `/mentions-legales` affiche les textes `auth.legal.*.value`. Avec `legal`, ces textes sont ignorés.
+- Un champ vide s'affiche `[À COMPLÉTER]`. Le serveur ne refuse de démarrer que si `server.js` passe `legal` avec `enforce: true` (voir « Serveur du portail ») ; sans cela, la page est servie incomplète, même en production.
+
+Les textes par défaut supposent une version de TB-Api-Auth qui contient #438 (historique des acceptations des CGU) et #439 (export, et effacement des connexions avec le compte). Avec une API plus ancienne, ils sont inexacts : livrer le portail puis l'API du projet à la suite. Ils décrivent l'API avec ses durées par défaut (cookies de 15 minutes et 7 jours, cookie d'appareil de 2 ans), et citent Cloudflare et Brevo. Un projet qui s'en écarte doit surcharger les textes. Ils se surchargent par `messages` (`auth.privacy.<section>.<title|body|intro|item>`, `auth.cookies.…`), avec les paramètres `{appName}`, `{editorName}`, `{editorAddress}`, `{contactEmail}`, `{cookiePrefix}`, `{redirectCookieName}`, `{loginHistoryMonths}` et `{backupDays}`. `privacySections` et `cookiesSections` suivent les règles de `terms.sections`. Ajouter un destinataire :
+
+```ts
+const privacySections = defaultPrivacySections(legalIdentity.retention).map((section) =>
+  section.key === "recipients" && section.kind === "list"
+    ? { ...section, items: [...section.items, "bank"] }
+    : section,
+);
+const messages = { fr: { "auth.privacy.recipients.bank": "…" } };
+```
+
+## Nouvelle version des CGU
+
+Quand l'API d'auth exige une version des CGU que l'utilisateur n'a pas acceptée (403 `terms_update_required` sur `POST /login`), `/login` affiche l'écran d'acceptation : explication, lien vers `/cgu` (nouvel onglet), case à cocher. Accepter renvoie les mêmes identifiants avec `accepted_terms_version` égal à `terms.version`, puis la redirection prévue a lieu ; refuser ramène au formulaire. Les identifiants ne quittent pas la mémoire de la page.
+
+- Ordre de mise en prod : le portail avec la nouvelle `terms.version` et les nouveaux textes, puis la version côté API. Dans l'autre sens, l'API répond 422 `terms_version_mismatch` et l'écran demande de recharger la page.
+- Une acceptation consomme deux essais du quota de connexion ; le paquet ne réessaie jamais seul.
+- Page de connexion maison sur `useLogin` : rendre `<TermsUpdateScreen login={login} />` quand `login.termsUpdateRequired` est vrai.
+
+## Exporter ses données et supprimer son compte
+
+La page `/account` propose les deux actions. Chacune redemande le mot de passe, qui reste en mémoire le temps de l'opération et est effacé ensuite, réussite ou échec.
+
+- **Export** (`POST /me/export`) : télécharge `account-export.json` et liste les applications dont les données s'exportent ailleurs (`other_services`).
+- **Suppression** (`POST /me/delete`) : conséquences affichées, mot de passe, puis appui maintenu d'une seconde. En cas de réussite, `/account-deleted` confirme et liste les applications qui n'effacent pas encore les données (`uncovered_services`). Cette page est publique et n'appelle pas l'API ; ouverte sans suppression préalable, elle renvoie vers `/login`.
+- Aucun envoi n'est rejoué : l'API compte les essais, en commun pour les deux actions.
+- Suppression sans réponse exploitable (réseau coupé, délai dépassé) : l'écran dit que le résultat est inconnu et demande de recharger la page. La gateway doit laisser plus de 10 secondes à `/api/auth` (15 conseillées), sinon ce message apparaît pour des suppressions simplement lentes.
+- API plus ancienne, sans ces routes (404) : le reste de la page marche, l'action indique qu'elle n'est pas disponible.
+- Nom affiché d'une application : clé `auth.admin.portal.<name>` de `messages`, sinon son `name` brut. Textes `auth.account.*` surchargeables ; adapter `auth.account.deletion.consequence.backups` si le projet n'a pas de sauvegardes.
+- Page compte maison : `AccountExportSection` et `AccountDeletionSection` (prop `email`, pour les gestionnaires de mots de passe), et une route `AUTH_PORTAL_PATHS.accountDeleted` vers `AccountDeletedPage`.
+
 ## Redirection après connexion
 
 `resolvePostLoginTarget({ search, cookieTarget }, policy)` est pure : la cible vient du paramètre `redirect` (ou du cookie si `redirect=1`), puis `safeRedirect` la valide. Sont acceptés uniquement un chemin relatif propre (commence par un seul `/`, sans `\` ni caractère de contrôle, à chaque passe de décodage jusqu'à stabilité) ou une URL http(s) sans identifiants dont l'origine figure dans `trustedOrigins`. Tout le reste (`//x`, `/\x`, `%2f%5Cx`, `javascript:`…) renvoie `fallbackRedirect`.
@@ -183,6 +250,7 @@ Trois niveaux, du plus simple au plus libre :
 Point d'entrée Node (ESM) qui remplace `app.js` / `server.js` du portail : `GET /health` → `{ "status": "ok", "service": <service> }`, `/api` et `/api/*` proxifiés vers la gateway (méthode, chemin et query, corps en flux, `Host` réécrit vers la gateway, `X-Forwarded-For/Proto/Host`, statut et corps relayés, `502` si la gateway est injoignable, `504` après `gatewayTimeoutMs` sans activité), fichiers statiques de `distDir` puis repli sur `index.html`. Les erreurs (404, 416…) répondent le statut seul, sans détail interne. `server.js` du portail :
 
 ```js
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { startPortalServer } from "@canop/auth-portals/server";
 
@@ -191,9 +259,14 @@ startPortalServer({
   port: Number(process.env.PORT ?? 3000),
   gatewayUrl: process.env.GATEWAY_URL ?? "http://localhost:8080",
   distDir: fileURLToPath(new URL("./dist", import.meta.url)),
+  legal: {
+    identity: JSON.parse(readFileSync(new URL("./legal.json", import.meta.url), "utf8")),
+    enforce: process.env.NODE_ENV === "production",
+  },
 });
 ```
 
+- `legal` (facultatif) : contrôle de `legal.json` avant l'écoute. Est incomplet un champ obligatoire absent ou vide, un texte contenant « À COMPLÉTER » ou « TO BE COMPLETED », une durée qui n'est pas un entier positif. `enforce: true` : ligne JSON `ERROR` puis exception, le processus sort en code 1. `enforce: false` : ligne `WARN` et le démarrage continue. Seuls les chemins des champs sont journalisés, jamais leurs valeurs. Le `Dockerfile` doit copier `legal.json` à côté de `server.js` dans l'image finale.
 - `startPortalServer` écoute sur `host` (défaut `LOOPBACK_HOST`, `127.0.0.1`) et journalise une ligne JSON au démarrage.
 - `securityHeaders` (défaut `true` pour `startPortalServer`, `false` pour `createPortalServer`) : en-têtes posés sur toutes les réponses, erreurs et réponses proxifiées comprises (un en-tête renvoyé par la gateway garde la valeur de la gateway). `true` = `DEFAULT_SECURITY_HEADERS` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), microphone=(), camera=()`, `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'`) ; `false` : aucun ; objet : surcharge par nom (insensible à la casse), `false` retire un en-tête, par exemple `{ "Content-Security-Policy": "frame-ancestors 'self'", "X-Frame-Options": false }`. Nom ou valeur invalide : `TypeError` au démarrage.
 - `gatewayTimeoutMs` (optionnel, défaut `30000`) : délai sans activité vers la gateway avant le `504` ; entier strictement positif, sinon `RangeError` à la création du serveur.
@@ -203,6 +276,14 @@ startPortalServer({
 ## Client mobile (`@canop/auth-portals/mobile`)
 
 Sous-export en TypeScript pur pour les applications natives (React Native / Hermes, Capacitor, Node) : aucun import de `react`, `react-router-dom`, `@canop/ui` ni du reste du paquet, aucune API du navigateur (`window`, `document`, `localStorage` ; règles ESLint sur `src/mobile/**`). Il n'est pas branché dans `createPortalSession`, qui reste web. `@canop/ui`, `react` et `react-router-dom` sont des peers optionnelles : une application mobile ne les installe pas. Connexion par le navigateur du téléphone (code d'autorisation + PKCE S256) contre les routes `/v1/oauth/*` de TB-Api-Auth, puis jetons dans le corps JSON, sans cookie.
+
+Intégrer dans une application :
+
+1. Faire déclarer le client côté API : section `[oauth]` du projet, voir « Déclarer un client natif » dans le README de [TB-Api-Auth](https://github.com/QVL-ToolBox/TB-Api-Auth) (au 2026-12-15, aucun projet ne l'active : les routes répondent 404). `clientId` et `redirectUri` sont repris à l'identique.
+2. Enregistrer l'URI de retour dans l'application : de préférence un lien `https` vérifié (App Links sur Android, Universal Links sur iOS), à défaut un schéma privé en nom de domaine inversé propre au projet, qu'une autre application peut aussi revendiquer.
+3. Fournir les adaptateurs (ci-dessous) et créer la session par `createMobileSession`.
+
+Démonstration de bout en bout contre la vraie API (connexion, appel authentifié, rafraîchissement, déconnexion, révocation, sans cookie) : `e2e/mobile/` et son README. Limites : navigateur simulé, portail et Gateway non traversés, pile réseau native (React Native, Capacitor) non couverte ; à vérifier sur appareil à la première intégration.
 
 Exemple d'intégration (Expo ; avec Capacitor, mêmes adaptateurs sur un plugin de stockage sécurisé et `@capacitor/browser`, WebCrypto étant disponible par défaut) :
 
@@ -273,7 +354,7 @@ Connexion : vérificateur PKCE de 32 octets aléatoires (43 caractères base64ur
 
 ## Routes
 
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (ancre `#mentions-legales`), `/account` — voir `AUTH_PORTAL_PATHS`.
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (l'ancienne ancre `/cgu#mentions-legales` redirige), `/mentions-legales`, `/confidentialite` et `/cookies` (avec `legal`), `/account`, `/account-deleted` — voir `AUTH_PORTAL_PATHS`.
 
 Portail admin (`createAdminApp`) : `/forbidden`, `/dashboard`, `/users`, `/roles`, `/portals` — voir `ADMIN_APP_PATHS` et « Portail admin ».
 
@@ -312,3 +393,9 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-12-11 — Module de session des portails métier (0.6.0) : socle commun Drive/Budgy remonté (`createPortalSession`, `RequirePortalSession`), deux seuls points de remplacement (`launchLogin`, `identityCarrier`) avec le comportement cookie par défaut ; écarts propres à un portail (403 `missing_role`, mode autonome de dev, libellés) laissés au portail ; ajouts seuls, portails d'auth et d'admin inchangés (#277).
 - 2026-12-11 — Garde « une seule fois » réservée à la redirection automatique sur session perdue (0.6.1) ; `redirectToLogin()` et `logout()` relancent la connexion à chaque appel, `logout` appelle l'API hors détection de session perdue pour ne naviguer qu'une fois (#277).
 - 2026-12-14 — Client mobile en sous-export `./mobile` du même paquet, TypeScript pur et adaptateurs injectés (`SecureStore`, `BrowserLauncher`, `PkceCrypto`), non branché dans `createPortalSession` ; peers React et `@canop/ui` optionnelles ; ajouts seuls, bundle web inchangé (#302).
+- 2026-12-14 — Seuls le refresh token et le secret d'appareil sont persistés (`SecureStore`) ; access token, identifiant d'appareil, vérificateur PKCE et `state` restent en mémoire (#302).
+- 2026-12-14 — Aucun adaptateur mobile branché dans `createPortalSession` (session web couplée à `@canop/ui` et `window`, `launchLogin` synchrone inadapté à un échange PKCE) ; ses points d'extension `launchLogin` et `identityCarrier` sont conservés (#302).
+- 2026-12-15 — Un client de production utilise de préférence une URI de retour `https` vérifiée (App Links, Universal Links) plutôt qu'un schéma privé (#306).
+- 2026-12-23 — Suppression de compte : après une réponse 5xx autre que `erasure_incomplete` ou une coupure réseau, le portail ne conclut ni à la réussite ni à l'échec, car l'API a pu aller au bout (#440).
+- 2026-12-23 — Nouvelle acceptation des CGU dans la page de connexion, sans route dédiée : les identifiants restent en mémoire du composant ; la version envoyée est toujours `terms.version`, jamais une valeur lue dans l'API (#438).
+- 2026-12-23 — Pages légales communes, remplies par `legal.json` et contrôlées au démarrage du serveur (un portail statique n'a pas d'autre démarrage) ; option `legal` facultative pour ne pas casser les portails qui suivent `latest` ; `loginHistoryMonths` facultatif tant que l'API n'efface pas les connexions seule (#437).

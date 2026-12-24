@@ -184,6 +184,8 @@ describe("createAuthApp - config invalide echoue des l'appel avec AuthPortalConf
 
   it.each([
     ["version vide", { version: "" }],
+    ["version precedee d'un espace", { version: " v2" }],
+    ["version suivie d'un espace", { version: "v2 " }],
     ["version non chaine", { version: 1 }],
     ["date libre", { effectiveDate: "not-a-date" }],
     ["date vide", { effectiveDate: "" }],

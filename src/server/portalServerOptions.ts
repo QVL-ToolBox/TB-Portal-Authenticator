@@ -8,7 +8,13 @@ export type PortalServerOptions = {
   securityHeaders?: SecurityHeadersOption;
 };
 
+export type PortalLegalOptions = {
+  identity: unknown;
+  enforce: boolean;
+};
+
 export type StartPortalServerOptions = PortalServerOptions & {
   port: number;
   host?: string;
+  legal?: PortalLegalOptions;
 };

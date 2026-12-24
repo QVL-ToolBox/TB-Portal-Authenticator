@@ -6,7 +6,30 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et ce paquet adhère au [Semantic Versioning](https://semver.org/lang/fr/). La version publiée est celle
 de `package.json` : ce fichier n'est pas lu par la pipeline.
 
-## [Non publié]
+## [0.8.0] - 2026-12-24
+
+### Ajouté
+
+- Page `/account` : exporter ses données (fichier JSON) et supprimer son compte (conséquences, mot de passe, appui maintenu), puis page publique `/account-deleted`. Demande une API d'auth avec `POST /me/export` et `POST /me/delete` ; sans elles, l'action indique qu'elle n'est pas disponible (#440).
+- `AuthApi.exportAccount(password)` et `AuthApi.deleteAccount(password)`, types `AccountExport`, `AccountErasure` et `AccountDevice`, champ facultatif `Me.devices`. Une implémentation maison d'`AuthApi` doit ajouter ces deux méthodes (#440).
+- Exports `AccountExportSection`, `AccountDeletionSection`, `AccountDeletedPage`, chemin `AUTH_PORTAL_PATHS.accountDeleted`, textes fr/en `auth.account.*` surchargeables par `messages` (#440).
+- Pages légales publiques `/mentions-legales`, `/confidentialite` et `/cookies`, avec textes communs fr/en surchargeables par `messages` (`auth.privacy.*`, `auth.cookies.*`). Elles se remplissent par l'option facultative `legal` (`identity`, `cookiePrefix`, `effectiveDate`, `privacySections`, `cookiesSections`). Sans `legal`, `/confidentialite` et `/cookies` ne sont ni montées ni liées, et `/mentions-legales` montre les champs `auth.legal.*` actuels. Les textes par défaut supposent TB-Api-Auth avec #438 et #439 : livrer le portail et l'API du projet à la suite (#437).
+- Liens légaux sous chaque page du portail d'auth, avant `branding.footer`. Hors des pages légales, ils ouvrent un nouvel onglet pour ne pas perdre une saisie en cours (#437).
+- Inscription : avec `legal`, une phrase sous la case des CGU renvoie vers la politique de confidentialité, sans case à cocher (#437).
+- Serveur : option `legal: { identity, enforce }` de `startPortalServer`. Champs incomplets : refus de démarrer avec `enforce: true`, avertissement sinon ; seuls les chemins des champs sont journalisés. Export `incompleteLegalFields` (#437).
+- Exports `LegalNoticePage`, `PrivacyPage`, `CookiesPage`, `defaultPrivacySections`, `DEFAULT_COOKIES_SECTIONS`, types `AuthPortalLegal`, `LegalIdentity`, `ResolvedAuthPortalLegal`, et `PortalLegalOptions` depuis `./server` ; prop `color` d'`AppLink` (#437).
+- Connexion : sur un 403 `terms_update_required`, la page `/login` explique que les CGU ont changé, donne le lien vers `/cgu` et demande une acceptation explicite, puis renvoie les mêmes identifiants avec `accepted_terms_version` égal à `terms.version`. Les identifiants restent en mémoire de la page ; refuser ramène au formulaire. Sans ce code (API plus ancienne ou version des CGU non activée), rien ne change (#438).
+- `AuthApi.login` accepte un troisième paramètre facultatif, `acceptedTermsVersion` (#438).
+- `useLogin` expose `termsUpdateRequired`, `termsAccepted`, `setTermsAccepted`, `submitTerms`, `refuseTerms` et `screenChanged` ; exports `TermsUpdateScreen` et type `LoginState`. Une page de connexion maison bâtie sur `useLogin` doit afficher `<TermsUpdateScreen login={login} />` quand `termsUpdateRequired` est vrai, avant l'activation de la version des CGU côté API (#438).
+- Textes fr/en `auth.login.terms.*`, surchargeables par `messages` (#438).
+- Configuration : une `terms.version` entourée d'espaces est refusée au démarrage, car l'API la compare à l'identique (#438).
+
+### Modifié
+
+- **Rupture** : peerDependency `@canop/ui` passée à `>=3.0.0` (`LegalDocument`, `LEGAL_PATHS`, `LegalLinks` en mode `links`) (#437).
+- `/cgu` ne contient plus que les CGU ; `/cgu#mentions-legales` redirige vers `/mentions-legales` (#437).
+- Pied de page par défaut du portail admin : quatre liens. Mettre à jour le portail d'auth et sa configuration `legal` avant le portail admin, sinon Confidentialité et Cookies mènent à la connexion (#437).
+- CGU, article « Modification » : la phrase « la poursuite de l'utilisation vaut acceptation » est retirée, l'acceptation étant désormais explicite. Le texte des CGU change donc dès la reconstruction du portail : reconstruire un portail en même temps que son passage à `terms.version: "v2"`, pour ne pas afficher un texte différent sous une version déjà acceptée (#437).
 
 ## [0.7.0] - 2026-12-14
 

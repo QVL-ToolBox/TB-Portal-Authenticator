@@ -7,4 +7,9 @@ export {
   type SecurityHeadersOption,
   type SecurityHeaders,
 } from "./securityHeaders.js";
-export type { PortalServerOptions, StartPortalServerOptions } from "./portalServerOptions.js";
+export { incompleteLegalFields } from "./incompleteLegalFields.js";
+export type {
+  PortalLegalOptions,
+  PortalServerOptions,
+  StartPortalServerOptions,
+} from "./portalServerOptions.js";

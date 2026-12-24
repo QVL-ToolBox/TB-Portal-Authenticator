@@ -1,5 +1,4 @@
 import {
-  Checkbox,
   Form,
   InputEmail,
   InputPassword,
@@ -9,8 +8,8 @@ import {
   useTranslation,
 } from "@canop/ui";
 import { useRegister } from "../hooks/useRegister";
-import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
-import { AppLink } from "./AppLink";
+import { RegisterPrivacyNotice } from "./RegisterPrivacyNotice";
+import { TermsCheckbox } from "./TermsCheckbox";
 
 export function RegisterForm() {
   const { t } = useTranslation();
@@ -65,18 +64,8 @@ export function RegisterForm() {
         showStrength={false}
         required
       />
-      <Checkbox
-        checked={termsAccepted}
-        onChange={acceptTerms}
-        required
-        error={termsError}
-        label={t("auth.register.terms.intro")}
-        sublabel={
-          <AppLink to={AUTH_PORTAL_PATHS.cgu} newTab subtitle>
-            {t("auth.register.terms.linkText")}
-          </AppLink>
-        }
-      />
+      <TermsCheckbox checked={termsAccepted} onChange={acceptTerms} error={termsError} />
+      <RegisterPrivacyNotice />
     </Form>
   );
 }

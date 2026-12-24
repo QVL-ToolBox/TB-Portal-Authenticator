@@ -1,17 +1,20 @@
-import { useTranslation } from "@canop/ui";
-import { AuthPageContent } from "../components/AuthPageContent";
+import { LEGAL_NOTICE_ANCHOR, useTranslation } from "@canop/ui";
+import { Navigate, useLocation } from "react-router-dom";
 import { CguTerms } from "../components/CguTerms";
-import { LegalNotice } from "../components/LegalNotice";
-import { useScrollToHash } from "../hooks/useScrollToHash";
+import { LegalPage } from "../components/LegalPage";
+import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
 
 export function CguPage() {
   const { t } = useTranslation();
-  useScrollToHash();
+  const { hash } = useLocation();
+
+  if (hash === `#${LEGAL_NOTICE_ANCHOR}`) {
+    return <Navigate to={AUTH_PORTAL_PATHS.legalNotice} replace />;
+  }
 
   return (
-    <AuthPageContent title={t("auth.cgu.title")}>
+    <LegalPage title={t("auth.cgu.title")}>
       <CguTerms />
-      <LegalNotice />
-    </AuthPageContent>
+    </LegalPage>
   );
 }

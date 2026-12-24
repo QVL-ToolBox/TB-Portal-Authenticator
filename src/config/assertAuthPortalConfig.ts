@@ -1,6 +1,8 @@
 import { invalidAuthPortalConfig } from "./AuthPortalConfigError";
 import { assertCguSections } from "./assertCguSections";
+import { assertLegal } from "./assertLegal";
 import {
+  assertIsoDate,
   assertOptionalApiBasePath,
   assertOptionalBoolean,
   assertOptionalComponent,
@@ -11,17 +13,6 @@ import {
   isNonBlankString,
 } from "./configAssertions";
 import type { AuthPortalBranding, AuthPortalConfig, AuthPortalTerms } from "./authPortalConfig";
-
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-function isIsoDate(value: unknown): boolean {
-  return (
-    typeof value === "string" &&
-    ISO_DATE_PATTERN.test(value) &&
-    !Number.isNaN(Date.parse(value)) &&
-    new Date(value).toISOString().startsWith(value)
-  );
-}
 
 function isStringList(value: unknown): boolean {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -41,15 +32,16 @@ function assertTerms(terms: AuthPortalTerms | null | undefined): void {
   if (terms.services !== undefined && !isStringList(terms.services)) {
     invalidAuthPortalConfig("terms.services doit etre une liste de chaines");
   }
-  assertCguSections(terms.sections);
+  assertCguSections(terms.sections, "terms.sections");
   if (!isNonBlankString(terms.version)) {
     invalidAuthPortalConfig("terms.version est requis");
   }
-  if (!isIsoDate(terms.effectiveDate)) {
+  if (terms.version !== terms.version.trim()) {
     invalidAuthPortalConfig(
-      `terms.effectiveDate doit etre une date AAAA-MM-JJ valide : "${displayValue(terms.effectiveDate)}"`,
+      `terms.version ne doit pas etre entouree d'espaces : "${displayValue(terms.version)}"`,
     );
   }
+  assertIsoDate(terms.effectiveDate, "terms.effectiveDate");
 }
 
 export function assertAuthPortalConfig(
@@ -60,6 +52,7 @@ export function assertAuthPortalConfig(
   }
   assertRequiredName(config.appName, "appName");
   assertTerms(config.terms);
+  assertLegal(config.legal);
   assertBranding(config.branding);
   assertOptionalObject(config.messages, "messages");
   assertOptionalObject(config.redirect, "redirect");

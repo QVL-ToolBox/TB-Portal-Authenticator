@@ -1,9 +1,13 @@
 import type { CanopLocale, CanopMessages } from "@canop/ui";
+import { accountMessages } from "./accountMessages";
 import { adminPortalMessages } from "./adminPortalMessages";
+import { legalPagesMessages } from "./legalPagesMessages";
 
 export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
   fr: {
     ...adminPortalMessages.fr,
+    ...legalPagesMessages.fr,
+    ...accountMessages.fr,
     "auth.documentTitle": "{appName} - Authentification",
     "auth.nav.label": "Navigation d'authentification",
     "auth.login.title": "Connexion",
@@ -11,6 +15,16 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
     "auth.login.error": "Email ou mot de passe incorrect.",
     "auth.login.accountDisabled": "Ce compte a été désactivé. Contactez un administrateur.",
     "auth.login.deviceNotAllowed": "Vous n'êtes pas autorisé à vous connecter avec cet appareil.",
+    "auth.login.terms.title": "Conditions mises à jour",
+    "auth.login.terms.message":
+      "Nos Conditions Générales d'Utilisation ont changé. Pour vous connecter, lisez-les et acceptez la nouvelle version.",
+    "auth.login.terms.submit": "Accepter et se connecter",
+    "auth.login.terms.refuse": "Refuser et revenir à la connexion",
+    "auth.login.terms.error": "Votre acceptation n'a pas pu être enregistrée. Réessayez.",
+    "auth.login.terms.tooManyAttempts":
+      "Trop de tentatives de connexion. Patientez quelques minutes avant de réessayer.",
+    "auth.login.terms.versionMismatch":
+      "Cette page n'affiche pas la dernière version des Conditions Générales d'Utilisation. Rechargez-la, puis reconnectez-vous.",
     "auth.pending.title": "Compte en attente",
     "auth.pending.message":
       "Votre compte a bien été créé mais il est en attente de validation par un administrateur. Vous recevrez un email lorsque votre compte sera activé.",
@@ -100,7 +114,7 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
       "L'Utilisateur peut fermer son compte à tout moment. L'Éditeur se réserve le droit de suspendre ou de résilier l'accès d'un Utilisateur en cas de manquement aux présentes CGU, après information préalable sauf urgence ou obligation légale. La résiliation entraîne la suppression du compte et des données associées dans les conditions prévues par la Politique de confidentialité.",
     "auth.cgu.modifications.title": "11. Modification des CGU",
     "auth.cgu.modifications.body":
-      "L'Éditeur peut modifier les présentes CGU afin de les adapter à l'évolution des Services ou de la réglementation. Les Utilisateurs sont informés de toute modification substantielle et sont invités à accepter la nouvelle version. La poursuite de l'utilisation des Services après l'entrée en vigueur de la nouvelle version vaut acceptation de celle-ci.",
+      "L'Éditeur peut modifier les présentes CGU afin de les adapter à l'évolution des Services ou de la réglementation. Les Utilisateurs sont informés de toute modification substantielle et sont invités à accepter la nouvelle version.",
     "auth.cgu.governingLaw.title": "12. Droit applicable et juridiction compétente",
     "auth.cgu.governingLaw.body":
       "Les présentes CGU sont régies par le droit français. À défaut de résolution amiable, tout litige relatif à leur validité, leur interprétation ou leur exécution sera soumis aux juridictions compétentes dans les conditions prévues par la loi.",
@@ -144,6 +158,8 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
   },
   en: {
     ...adminPortalMessages.en,
+    ...legalPagesMessages.en,
+    ...accountMessages.en,
     "auth.documentTitle": "{appName} - Sign in",
     "auth.nav.label": "Authentication navigation",
     "auth.login.title": "Sign in",
@@ -152,6 +168,16 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
     "auth.login.accountDisabled":
       "This account has been disabled. Please contact an administrator.",
     "auth.login.deviceNotAllowed": "You are not allowed to sign in from this device.",
+    "auth.login.terms.title": "Updated terms",
+    "auth.login.terms.message":
+      "Our terms of use have changed. To sign in, please read them and accept the new version.",
+    "auth.login.terms.submit": "Accept and sign in",
+    "auth.login.terms.refuse": "Decline and go back to sign in",
+    "auth.login.terms.error": "Your acceptance could not be saved. Please try again.",
+    "auth.login.terms.tooManyAttempts":
+      "Too many sign-in attempts. Please wait a few minutes before trying again.",
+    "auth.login.terms.versionMismatch":
+      "This page does not show the latest version of the terms of use. Please reload it, then sign in again.",
     "auth.pending.title": "Account pending",
     "auth.pending.message":
       "Your account has been created but is awaiting administrator approval. You will receive an email once your account is activated.",
@@ -237,7 +263,7 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
       "The User may close their account at any time. The Publisher reserves the right to suspend or terminate a User's access in the event of a breach of these Terms, subject to prior notice except in cases of emergency or legal obligation. Termination results in the deletion of the account and associated data under the conditions set out in the Privacy Policy.",
     "auth.cgu.modifications.title": "11. Amendment of the Terms",
     "auth.cgu.modifications.body":
-      "The Publisher may amend these Terms in order to adapt them to changes in the Services or in regulations. Users are informed of any substantial change and are invited to accept the new version. Continued use of the Services after the new version takes effect constitutes acceptance of that version.",
+      "The Publisher may amend these Terms in order to adapt them to changes in the Services or in regulations. Users are informed of any substantial change and are invited to accept the new version.",
     "auth.cgu.governingLaw.title": "12. Governing law and jurisdiction",
     "auth.cgu.governingLaw.body":
       "These Terms are governed by French law. Failing an amicable resolution, any dispute relating to their validity, interpretation or performance shall be submitted to the competent courts under the conditions provided for by law.",

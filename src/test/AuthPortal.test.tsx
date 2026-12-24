@@ -86,7 +86,11 @@ describe("routage du portail", () => {
       resetPassword: "/reset-password",
       pending: "/pending",
       cgu: "/cgu",
+      legalNotice: "/mentions-legales",
+      privacy: "/confidentialite",
+      cookies: "/cookies",
       account: "/account",
+      accountDeleted: "/account-deleted",
     });
   });
 

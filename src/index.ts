@@ -24,6 +24,8 @@ export {
 export { createAuthApp } from "./createAuthApp";
 export { AuthPortalConfigError } from "./config/AuthPortalConfigError";
 export { defaultCguSections, type CguSection } from "./config/cguSections";
+export type { AuthPortalLegal, LegalIdentity, ResolvedAuthPortalLegal } from "./config/legalConfig";
+export { DEFAULT_COOKIES_SECTIONS, defaultPrivacySections } from "./config/legalSections";
 export {
   DEFAULT_FALLBACK_REDIRECT,
   DEFAULT_REDIRECT_COOKIE_NAME,
@@ -47,6 +49,9 @@ export { AuthPortalProvider, type AuthPortalProviderProps } from "./config/AuthP
 
 export {
   createAuthApi,
+  type AccountDevice,
+  type AccountErasure,
+  type AccountExport,
   type AuthApi,
   type Me,
   type RegisterPayload,
@@ -59,7 +64,7 @@ export { AuthPortalRoutes } from "./routes/AuthPortalRoutes";
 export { authPortalMessages } from "./i18n/authPortalMessages";
 export { mergeAuthPortalMessages } from "./i18n/mergeAuthPortalMessages";
 
-export { useLogin } from "./hooks/useLogin";
+export { useLogin, type LoginState } from "./hooks/useLogin";
 export { useRegister } from "./hooks/useRegister";
 export { useRegistrationEnabled } from "./hooks/useRegistrationEnabled";
 export { useForgotPassword } from "./hooks/useForgotPassword";
@@ -71,12 +76,21 @@ export { AuthLayout } from "./components/AuthLayout";
 export { AuthBrandLayout } from "./components/AuthBrandLayout";
 export { AuthNav, type AuthNavItem, type AuthNavProps } from "./components/AuthNav";
 export { AuthPageContent } from "./components/AuthPageContent";
+export {
+  AccountExportSection,
+  type AccountExportSectionProps,
+} from "./components/AccountExportSection";
+export {
+  AccountDeletionSection,
+  type AccountDeletionSectionProps,
+} from "./components/AccountDeletionSection";
 export { AppLink, type AppLinkProps } from "./components/AppLink";
 export { CguTerms } from "./components/CguTerms";
 export { LegalNotice } from "./components/LegalNotice";
 export { LegalSection, type LegalSectionProps } from "./components/LegalSection";
 export { ProfileDetails, type ProfileDetailsProps } from "./components/ProfileDetails";
 export { RegisterForm } from "./components/RegisterForm";
+export { TermsUpdateScreen, type TermsUpdateScreenProps } from "./components/TermsUpdateScreen";
 
 export { LoginPage } from "./pages/LoginPage";
 export { RegisterPage } from "./pages/RegisterPage";
@@ -84,7 +98,11 @@ export { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 export { ResetPasswordPage } from "./pages/ResetPasswordPage";
 export { PendingValidationPage } from "./pages/PendingValidationPage";
 export { CguPage } from "./pages/CguPage";
+export { LegalNoticePage } from "./pages/LegalNoticePage";
+export { PrivacyPage } from "./pages/PrivacyPage";
+export { CookiesPage } from "./pages/CookiesPage";
 export { AccountPage } from "./pages/AccountPage";
+export { AccountDeletedPage } from "./pages/AccountDeletedPage";
 
 export {
   createAdminApi,

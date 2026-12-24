@@ -1,17 +1,11 @@
 import { createApiClient } from "@canop/ui";
 import { DEFAULT_API_BASE_PATH } from "../config/apiBasePathDefaults";
 import { refreshPathOf, type ApiRequest } from "./apiRequest";
-import type { RegistrationSetting } from "./authApi";
+import type { AccountDevice, AccountStatus, RegistrationSetting } from "./authApi";
 
-export type AccountStatus = "active" | "pending_validation" | "disabled";
+export type { AccountStatus };
 
-export interface AdminUserDevice {
-  id: string;
-  label: string;
-  first_seen: string;
-  last_seen: string;
-  last_ip: string | null;
-}
+export type AdminUserDevice = AccountDevice;
 
 export interface AdminUser {
   user_id: string;

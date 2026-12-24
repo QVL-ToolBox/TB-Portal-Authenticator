@@ -10,6 +10,7 @@ import type { RedirectPolicy } from "../redirect/safeRedirect";
 import { DEFAULT_API_BASE_PATH } from "./apiBasePathDefaults";
 import { assertAuthPortalConfig } from "./assertAuthPortalConfig";
 import { defaultCguSections, type CguSection } from "./cguSections";
+import { resolveLegal, type AuthPortalLegal, type ResolvedAuthPortalLegal } from "./legalConfig";
 import { resolveAuthPortalRedirect } from "./resolveAuthPortalRedirect";
 
 export interface AuthPortalTerms {
@@ -48,6 +49,7 @@ export interface AuthPortalRedirectConfig {
 export interface AuthPortalConfig {
   appName: string;
   terms: AuthPortalTerms;
+  legal?: AuthPortalLegal;
   apiBasePath?: string;
   adminApiBasePath?: string;
   branding?: AuthPortalBranding;
@@ -74,6 +76,7 @@ export interface ResolvedAuthPortalConfig {
   apiBasePath: string;
   adminApiBasePath: string;
   terms: Required<AuthPortalTerms>;
+  legal?: ResolvedAuthPortalLegal;
   branding: ResolvedAuthPortalBranding;
   defaultLocale: CanopLocale;
   messages: Record<CanopLocale, CanopMessages>;
@@ -113,6 +116,7 @@ export function resolveAuthPortalConfig(config: AuthPortalConfig): ResolvedAuthP
     apiBasePath,
     adminApiBasePath: config.adminApiBasePath ?? apiBasePath,
     terms: resolveTerms(config.terms),
+    legal: resolveLegal(config.legal),
     branding: resolveBranding(config.branding),
     defaultLocale: config.defaultLocale ?? DEFAULT_LOCALE,
     messages: mergeAuthPortalMessages(config.messages),

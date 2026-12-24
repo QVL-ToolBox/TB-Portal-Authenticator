@@ -26,6 +26,25 @@ export function isNonBlankString(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
 }
 
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isIsoDate(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    ISO_DATE_PATTERN.test(value) &&
+    !Number.isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().startsWith(value)
+  );
+}
+
+export function assertIsoDate(value: unknown, key: string): void {
+  if (!isIsoDate(value)) {
+    invalidAuthPortalConfig(
+      `${key} doit etre une date AAAA-MM-JJ valide : "${displayValue(value)}"`,
+    );
+  }
+}
+
 function isApiBasePath(value: unknown): boolean {
   return typeof value === "string" && isCleanRelativePath(value);
 }

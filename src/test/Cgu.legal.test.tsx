@@ -1,11 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { authPortalMessages, CguPage, LegalNotice } from "../index";
 import {
   findHeading,
   renderPortalAt,
   stubAuthApi,
-  stubMatchMedia,
   TEST_APP_NAME,
   TEST_CONFIG,
   TEST_TERMS_DATE_FR,
@@ -27,10 +26,10 @@ async function renderCgu(url = "/cgu", options: PortalRenderOptions = {}) {
   return { stub, view };
 }
 
-describe("page CGU + mentions legales", () => {
-  it("affiche les CGU et les mentions legales sur la meme page", async () => {
+describe("page CGU", () => {
+  it("affiche les CGU sans les mentions legales, qui ont leur propre page", async () => {
     await renderCgu();
-    expect(screen.getByRole("heading", { name: LEGAL_TITLE })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: LEGAL_TITLE })).not.toBeInTheDocument();
   });
 
   it("affiche les douze articles des CGU", async () => {
@@ -49,38 +48,18 @@ describe("CGU - route stable et ancre", () => {
     expect(screen.queryByRole("heading", { name: LOGIN_TITLE })).not.toBeInTheDocument();
   });
 
-  it("la section mentions legales est ciblable par l'ancre #mentions-legales", async () => {
-    const { view } = await renderCgu();
-    const anchor = view.container.querySelector("#mentions-legales");
-    expect(anchor).not.toBeNull();
-    expect(within(anchor as HTMLElement).getByText(LEGAL_TITLE)).toBeInTheDocument();
+  it("l'ancien lien /cgu#mentions-legales mene a la page des mentions legales", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    stubAuthApi();
+    renderPortalAt("/cgu#mentions-legales");
+    expect(await findHeading(LEGAL_TITLE)).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/mentions-legales");
+    expect(window.location.hash).toBe("");
   });
 
-  it("l'URL /cgu#mentions-legales fait defiler doucement jusqu'aux mentions legales", async () => {
-    const { view } = await renderCgu("/cgu#mentions-legales");
-    const anchor = view.container.querySelector("#mentions-legales") as HTMLElement;
-    await waitFor(() =>
-      expect(anchor.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" }),
-    );
-  });
-
-  it("respecte la preference de mouvement reduit lors du defilement vers l'ancre", async () => {
-    stubMatchMedia(true);
-    const { view } = await renderCgu("/cgu#mentions-legales");
-    const anchor = view.container.querySelector("#mentions-legales") as HTMLElement;
-    await waitFor(() =>
-      expect(anchor.scrollIntoView).toHaveBeenCalledWith({ behavior: "auto", block: "start" }),
-    );
-  });
-
-  it("une ancre inconnue ne provoque aucun defilement", async () => {
+  it("une ancre inconnue laisse la page des CGU en place", async () => {
     await renderCgu("/cgu#inexistante");
-    expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it("sans ancre, la page ne defile pas", async () => {
-    await renderCgu("/cgu");
-    expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/cgu");
   });
 });
 

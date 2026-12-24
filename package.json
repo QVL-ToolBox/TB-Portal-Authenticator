@@ -1,6 +1,6 @@
 {
   "name": "@canop/auth-portals",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "description": "Socle commun des portails d'authentification QVL (pages, hooks, client API), repris du portail d'authentification existant et construit sur @canop/ui",
   "license": "MIT",
@@ -39,7 +39,7 @@
     "express": "^5.1.0"
   },
   "peerDependencies": {
-    "@canop/ui": ">=1.3.1",
+    "@canop/ui": ">=3.0.0",
     "react": "^19.0.0",
     "react-router-dom": "^7.0.0"
   },
