@@ -257,6 +257,8 @@ La page `/account` propose les deux actions. Chacune redemande le mot de passe, 
 
 `resolvePostLoginTarget({ search, cookieTarget }, policy)` est pure : la cible vient du paramètre `redirect` (ou du cookie si `redirect=1`), puis `safeRedirect` la valide. Sont acceptés uniquement un chemin relatif propre (commence par un seul `/`, sans `\` ni caractère de contrôle, à chaque passe de décodage jusqu'à stabilité) ou une URL http(s) sans identifiants dont l'origine figure dans `trustedOrigins`. Tout le reste (`//x`, `/\x`, `%2f%5Cx`, `javascript:`…) renvoie `fallbackRedirect`.
 
+Les liens entre écrans du portail transmettent le paramètre `redirect`. Les pages ouvertes depuis un email (`/verify-email`, `/reset-password`) mènent à `/login?redirect=1` : le cookie de retour sert s'il n'a pas expiré (5 minutes par défaut dans `buildLoginUrl`) et si le lien est ouvert dans le même navigateur, sinon `fallbackRedirect` s'applique.
+
 ## Serveur du portail (`@canop/auth-portals/server`)
 
 Point d'entrée Node (ESM) qui remplace `app.js` / `server.js` du portail : `GET /health` → `{ "status": "ok", "service": <service> }`, `/api` et `/api/*` proxifiés vers la gateway (méthode, chemin et query, corps en flux, `Host` réécrit vers la gateway, `X-Forwarded-For/Proto/Host`, statut et corps relayés, `502` si la gateway est injoignable, `504` après `gatewayTimeoutMs` sans activité), fichiers statiques de `distDir` puis repli sur `index.html`. Les erreurs (404, 416…) répondent le statut seul, sans détail interne. `server.js` du portail :

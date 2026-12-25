@@ -4,11 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuthPortal } from "../config/AuthPortalContext";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
 import { loginFailure, type LoginFailure } from "./loginFailure";
+import { useCarryRedirectIntent } from "./useCarryRedirectIntent";
 import { usePostLoginTarget } from "./usePostLoginTarget";
 
 export function useLogin() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const carryRedirectIntent = useCarryRedirectIntent();
   const { api, config } = useAuthPortal();
   const postLoginTarget = usePostLoginTarget();
   const [email, setEmail] = useState("");
@@ -41,7 +43,7 @@ export function useLogin() {
   function showFailure(failure: LoginFailure) {
     switch (failure.kind) {
       case "accountPending":
-        navigate(AUTH_PORTAL_PATHS.pending);
+        navigate(carryRedirectIntent(AUTH_PORTAL_PATHS.pending));
         return;
       case "emailNotVerified":
         showEmailVerification();

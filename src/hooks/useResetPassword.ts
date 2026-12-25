@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthPortal } from "../config/AuthPortalContext";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
+import { useCarryRedirectIntent } from "./useCarryRedirectIntent";
 import { useNewPasswordValidation } from "./useNewPasswordValidation";
 
 const TOKEN_PARAM = "token";
@@ -11,6 +12,7 @@ export function useResetPassword() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const carryRedirectIntent = useCarryRedirectIntent();
   const { api } = useAuthPortal();
   const validateNewPassword = useNewPasswordValidation();
   const token = searchParams.get(TOKEN_PARAM) ?? "";
@@ -26,7 +28,7 @@ export function useResetPassword() {
     setLoading(true);
     try {
       await api.resetPassword(token, password);
-      navigate(AUTH_PORTAL_PATHS.login, { replace: true });
+      navigate(carryRedirectIntent(AUTH_PORTAL_PATHS.login), { replace: true });
     } catch {
       setError(t("auth.reset.error"));
       setLoading(false);

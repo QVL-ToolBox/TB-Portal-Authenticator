@@ -6,6 +6,8 @@ import { RegisterForm } from "../components/RegisterForm";
 import { useRegisterPage } from "../hooks/useRegisterPage";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
 
+const REGISTER_FORM_MIN_HEIGHT = "38rem";
+
 export function RegisterPage() {
   const { t } = useTranslation();
   const { registrationEnabled, emailToVerify, showEmailVerification } = useRegisterPage();
@@ -29,7 +31,9 @@ export function RegisterPage() {
       }
     >
       {registrationEnabled === null ? (
-        <Spinner ariaLabel={t("auth.loading")} />
+        <div style={{ width: "100%", minHeight: REGISTER_FORM_MIN_HEIGHT }}>
+          <Spinner ariaLabel={t("auth.loading")} />
+        </div>
       ) : registrationEnabled ? (
         <RegisterForm onEmailVerificationRequired={showEmailVerification} />
       ) : (

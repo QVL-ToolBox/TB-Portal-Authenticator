@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthPortal } from "../config/AuthPortalContext";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
 import { emailVerificationFailure } from "./emailVerificationFailure";
+import { useCarryRedirectIntent } from "./useCarryRedirectIntent";
 import { useNewPasswordValidation } from "./useNewPasswordValidation";
 
 const UNPROCESSABLE_STATUS = 422;
@@ -34,6 +35,7 @@ export interface UseRegisterOptions {
 export function useRegister({ onEmailVerificationRequired }: UseRegisterOptions = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const carryRedirectIntent = useCarryRedirectIntent();
   const { api, config } = useAuthPortal();
   const validateNewPassword = useNewPasswordValidation();
   const [name, setName] = useState("");
@@ -94,7 +96,7 @@ export function useRegister({ onEmailVerificationRequired }: UseRegisterOptions 
         onEmailVerificationRequired(email);
         return;
       }
-      navigate(AUTH_PORTAL_PATHS.login, { replace: true });
+      navigate(carryRedirectIntent(AUTH_PORTAL_PATHS.login), { replace: true });
     } catch (err) {
       showRegisterError(err);
       setLoading(false);

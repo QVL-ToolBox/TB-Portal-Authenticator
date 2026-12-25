@@ -32,7 +32,7 @@ describe("page ResetPassword", () => {
     expect(await screen.findByText(/token manquant/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /nouvelle demande/i })).toHaveAttribute(
       "href",
-      "/forgot-password",
+      "/forgot-password?redirect=1",
     );
     expect(
       screen.queryByRole("button", { name: /définir le mot de passe/i }),
@@ -48,7 +48,7 @@ describe("page ResetPassword", () => {
     const stub = renderPage("/reset-password?token=tok-123", { [RESET]: { status: 200 } });
     await fill(STRONG_PASSWORD);
     expect(await findHeading("Connexion")).toBeInTheDocument();
-    expect(currentLocation()).toBe("/login");
+    expect(currentLocation()).toBe("/login?redirect=1");
     expect(stub.callsTo(RESET)[0].body).toEqual({
       token: "tok-123",
       new_password: STRONG_PASSWORD,
@@ -84,7 +84,7 @@ describe("page ResetPassword", () => {
     renderPage("/reset-password?token=tok-123");
     expect(await screen.findByRole("link", { name: /retour à la connexion/i })).toHaveAttribute(
       "href",
-      "/login",
+      "/login?redirect=1",
     );
   });
 });

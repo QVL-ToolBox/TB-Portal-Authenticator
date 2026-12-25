@@ -6,6 +6,13 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et ce paquet adhère au [Semantic Versioning](https://semver.org/lang/fr/). La version publiée est celle
 de `package.json` : ce fichier n'est pas lu par la pipeline.
 
+## [0.10.1] - 2026-12-25
+
+### Corrigé
+
+- Retour vers l'application demandée : le paramètre `redirect` suit maintenant l'utilisateur entre connexion, inscription, mot de passe oublié et compte en attente. Avant, passer par un de ces écrans menait à `fallbackRedirect` après la connexion. Depuis un lien reçu par email (`/verify-email`, `/reset-password`), la connexion lit le cookie de retour s'il existe encore : il dure 5 minutes par défaut. `AuthNav` et les navigations de `useLogin`, `useRegister` et `useResetPassword` ajoutent ce paramètre aux chemins `/login`, `/register`, `/forgot-password` et `/pending` seulement (#515).
+- `/register` : la page ne saute plus quand le formulaire remplace le chargement, sa hauteur est réservée.
+
 ## [0.10.0] - 2026-12-25
 
 ### Ajouté

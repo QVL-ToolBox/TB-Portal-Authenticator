@@ -48,7 +48,10 @@ describe("US515 - page /verify-email avec token", () => {
     await user.click(await screen.findByRole("button", ACTIVATE));
     await expectFocusOnScreen("Compte activé");
     expect(stub.callsTo(VERIFY).map((call) => call.body)).toEqual([{ token: "jeton-515" }]);
-    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute(
+      "href",
+      "/login?redirect=1",
+    );
     await user.click(screen.getByRole("link", { name: "Se connecter" }));
     expect(await findHeading("Connexion")).toBeInTheDocument();
   });
@@ -107,7 +110,10 @@ describe("US515 - page /verify-email avec token", () => {
     expect(await findHeading("Activate your account")).toBeInTheDocument();
     await setupUser().click(screen.getByRole("button", { name: "Activate my account" }));
     expect(await findHeading("Account activated")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/login?redirect=1",
+    );
   });
 
   it("affiche les textes anglais du lien refusé", async () => {
