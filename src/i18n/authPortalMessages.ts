@@ -1,6 +1,7 @@
 import type { CanopLocale, CanopMessages } from "@canop/ui";
 import { accountMessages } from "./accountMessages";
 import { adminPortalMessages } from "./adminPortalMessages";
+import { emailVerificationMessages } from "./emailVerificationMessages";
 import { legalPagesMessages } from "./legalPagesMessages";
 
 export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
@@ -8,6 +9,7 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
     ...adminPortalMessages.fr,
     ...legalPagesMessages.fr,
     ...accountMessages.fr,
+    ...emailVerificationMessages.fr,
     "auth.documentTitle": "{appName} - Authentification",
     "auth.nav.label": "Navigation d'authentification",
     "auth.login.title": "Connexion",
@@ -160,6 +162,7 @@ export const authPortalMessages: Record<CanopLocale, CanopMessages> = {
     ...adminPortalMessages.en,
     ...legalPagesMessages.en,
     ...accountMessages.en,
+    ...emailVerificationMessages.en,
     "auth.documentTitle": "{appName} - Sign in",
     "auth.nav.label": "Authentication navigation",
     "auth.login.title": "Sign in",

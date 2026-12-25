@@ -1,12 +1,12 @@
 import { CanopApiError, type CanopTranslateVars } from "@canop/ui";
 import { loginRedirectPath } from "../redirect/loginRedirectPath";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
+import { retryAfterMinutes } from "./retryAfterMinutes";
 
 const UNAUTHORIZED_STATUS = 401;
 const NOT_FOUND_STATUS = 404;
 const TOO_MANY_REQUESTS_STATUS = 429;
 const FIRST_SERVER_ERROR_STATUS = 500;
-const SECONDS_PER_MINUTE = 60;
 
 export interface AccountFailure {
   messageKey: string;
@@ -37,7 +37,7 @@ function tooManyAttempts(retryAfterSeconds: number | undefined): AccountFailure 
   if (retryAfterSeconds === undefined) return { messageKey: "auth.account.error.tooManyAttempts" };
   return {
     messageKey: "auth.account.error.tooManyAttemptsFor",
-    vars: { minutes: Math.max(1, Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE)) },
+    vars: { minutes: retryAfterMinutes(retryAfterSeconds) },
   };
 }
 

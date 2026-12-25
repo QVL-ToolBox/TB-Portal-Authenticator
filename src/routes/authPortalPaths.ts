@@ -6,6 +6,7 @@ export const AUTH_PORTAL_PATHS = {
   register: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
+  verifyEmail: "/verify-email",
   pending: "/pending",
   legalInfo: "/informations-legales",
   cgu: LEGAL_PATHS.cgu,

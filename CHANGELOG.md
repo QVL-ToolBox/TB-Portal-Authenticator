@@ -6,6 +6,18 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et ce paquet adhère au [Semantic Versioning](https://semver.org/lang/fr/). La version publiée est celle
 de `package.json` : ce fichier n'est pas lu par la pipeline.
 
+## [0.10.0] - 2026-12-25
+
+### Ajouté
+
+- Activation du compte par email. Quand `POST /register` répond `email_verification_required: true`, `/register` affiche l'adresse à vérifier et un bouton pour renvoyer le lien, sans changer de route ni mettre l'adresse dans l'URL. Champ absent ou `false` (API plus ancienne) : rien ne change (#515).
+- Route publique `/verify-email?token=…` (`AUTH_PORTAL_PATHS.verifyEmail`, `VerifyEmailPage`) : le compte n'est activé qu'à l'appui sur le bouton, jamais au chargement. Le token est retiré de la barre d'adresse et de l'historique dès sa lecture. Lien refusé ou sans token : formulaire de demande d'un nouveau lien. Une application qui monte `LoginPage` et `RegisterPage` dans ses propres routes n'a pas besoin de cette route, le lien s'ouvre dans le navigateur (#515).
+- Inscription : un 429 affiche « trop de demandes », avec le délai de `Retry-After` s'il est fourni (#515).
+- Connexion : sur un 403 `email_not_verified`, `/login` propose de renvoyer le lien à l'email saisi (#515).
+- `AuthApi.verifyEmail(token)` et `AuthApi.resendVerificationEmail(email)`, type `Registration`. Une implémentation maison d'`AuthApi` doit ajouter ces deux méthodes, et `register` y renvoie `Registration | undefined` (#515).
+- `useLogin` expose `emailVerificationRequired` et `leaveEmailVerification` ; option facultative `onEmailVerificationRequired` de `useRegister` et `RegisterForm`, sans laquelle l'inscription mène toujours à `/login`. Exports `EmailVerificationScreen`, `LoginEmailVerificationScreen`, `useResendVerification` et `useVerifyEmail` (#515).
+- Textes fr/en `auth.verify.*`, `auth.register.verifyEmail.*` et `auth.login.emailNotVerified.*`, surchargeables par `messages` (#515).
+
 ## [0.9.0] - 2026-12-24
 
 ### Ajouté

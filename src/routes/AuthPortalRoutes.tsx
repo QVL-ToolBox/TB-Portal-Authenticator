@@ -16,6 +16,7 @@ import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { PortalsPage } from "../pages/PortalsPage";
 import { RolesPage } from "../pages/RolesPage";
 import { UsersPage } from "../pages/UsersPage";
+import { VerifyEmailPage } from "../pages/VerifyEmailPage";
 import { ADMIN_PORTAL_PATHS } from "./adminPortalPaths";
 import { AUTH_PORTAL_PATHS } from "./authPortalPaths";
 
@@ -31,6 +32,7 @@ export function AuthPortalRoutes() {
         <Route path={AUTH_PORTAL_PATHS.register} element={<RegisterPage />} />
         <Route path={AUTH_PORTAL_PATHS.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={AUTH_PORTAL_PATHS.resetPassword} element={<ResetPasswordPage />} />
+        <Route path={AUTH_PORTAL_PATHS.verifyEmail} element={<VerifyEmailPage />} />
         <Route path={AUTH_PORTAL_PATHS.pending} element={<PendingValidationPage />} />
         <Route path={AUTH_PORTAL_PATHS.legalInfo} element={<LegalInfoPage />} />
         <Route path={AUTH_PORTAL_PATHS.cgu} element={<CguPage />} />

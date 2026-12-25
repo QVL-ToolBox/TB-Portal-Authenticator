@@ -4,6 +4,7 @@ const UNAUTHORIZED_STATUS = 401;
 const TOO_MANY_REQUESTS_STATUS = 429;
 
 const ACCOUNT_PENDING_CODE = "account_pending";
+const EMAIL_NOT_VERIFIED_CODE = "email_not_verified";
 const TERMS_UPDATE_REQUIRED_CODE = "terms_update_required";
 const TERMS_VERSION_MISMATCH_CODE = "terms_version_mismatch";
 
@@ -16,6 +17,7 @@ const DEFAULT_LOGIN_ERROR_KEY = "auth.login.error";
 
 export type LoginFailure =
   | { kind: "accountPending" }
+  | { kind: "emailNotVerified" }
   | { kind: "termsUpdateRequired" }
   | { kind: "termsNotSaved"; errorKey: string }
   | { kind: "loginRejected"; errorKey: string };
@@ -42,6 +44,7 @@ export function loginFailure(err: unknown, acceptingTerms: boolean): LoginFailur
   const status = apiError?.status;
   const code = apiError?.code;
   if (code === ACCOUNT_PENDING_CODE) return { kind: "accountPending" };
+  if (code === EMAIL_NOT_VERIFIED_CODE) return { kind: "emailNotVerified" };
   if (acceptingTerms && !isAccessRefused(status, code)) {
     return { kind: "termsNotSaved", errorKey: termsErrorKey(status, code) };
   }

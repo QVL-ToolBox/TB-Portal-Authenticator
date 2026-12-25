@@ -229,6 +229,18 @@ Quand l'API d'auth exige une version des CGU que l'utilisateur n'a pas acceptée
 - Une acceptation consomme deux essais du quota de connexion ; le paquet ne réessaie jamais seul.
 - Page de connexion maison sur `useLogin` : rendre `<TermsUpdateScreen login={login} />` quand `login.termsUpdateRequired` est vrai.
 
+## Activation du compte par email
+
+Active seulement si l'API d'auth la demande ; sinon le parcours « en attente d'un administrateur » reste le même.
+
+- **Inscription** : `POST /register` répond `email_verification_required: true`, la page affiche l'adresse et un bouton pour renvoyer le lien.
+- **Lien reçu** : `/verify-email?token=…`. Le compte est activé (`POST /verify-email`) à l'appui sur le bouton, jamais au chargement, car les antivirus de messagerie ouvrent les liens. Lien refusé (400) ou token absent : formulaire de demande d'un nouveau lien. Réseau coupé ou 5xx : nouvel essai possible sur la même page. Le token est retiré de l'URL dès sa lecture et reste en mémoire : après un rechargement, rouvrir le lien de l'email.
+- **Connexion** : un 403 `email_not_verified` affiche le même bouton de renvoi, pour l'email saisi.
+- **Renvoi** (`POST /verify-email/resend`) : le message ne dit jamais si l'adresse a un compte ; un 429 affiche le délai de `Retry-After` s'il est fourni, comme à l'inscription.
+- **Application qui fournit ses propres routes** : `LoginPage` et `RegisterPage` suffisent, sans route `/verify-email`. Le lien de l'email doit viser le portail web, qui monte cette route par `AuthPortalRoutes`.
+- **Écrans maison** : sur `useLogin`, rendre `<LoginEmailVerificationScreen login={login} />` quand `login.emailVerificationRequired` est vrai ; avec `RegisterForm` ou `useRegister`, passer `onEmailVerificationRequired(email)` et rendre `EmailVerificationScreen`. Sans cette option, l'inscription mène à `/login`.
+- Mettre à jour le portail avant d'activer la vérification côté API.
+
 ## Exporter ses données et supprimer son compte
 
 La page `/account` propose les deux actions. Chacune redemande le mot de passe, qui reste en mémoire le temps de l'opération et est effacé ensuite, réussite ou échec.
@@ -354,7 +366,7 @@ Connexion : vérificateur PKCE de 32 octets aléatoires (43 caractères base64ur
 
 ## Routes
 
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/pending`, `/cgu` (l'ancienne ancre `/cgu#mentions-legales` redirige), `/informations-legales`, `/mentions-legales`, `/confidentialite` et `/cookies` (avec `legal`), `/account`, `/account-deleted` — voir `AUTH_PORTAL_PATHS`.
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/pending`, `/cgu` (l'ancienne ancre `/cgu#mentions-legales` redirige), `/informations-legales`, `/mentions-legales`, `/confidentialite` et `/cookies` (avec `legal`), `/account`, `/account-deleted` — voir `AUTH_PORTAL_PATHS`.
 
 Portail admin (`createAdminApp`) : `/forbidden`, `/dashboard`, `/users`, `/roles`, `/portals` — voir `ADMIN_APP_PATHS` et « Portail admin ».
 
@@ -399,3 +411,4 @@ La version se monte sur la branche (`package.json`), le merge sur `main` publie 
 - 2026-12-23 — Suppression de compte : après une réponse 5xx autre que `erasure_incomplete` ou une coupure réseau, le portail ne conclut ni à la réussite ni à l'échec, car l'API a pu aller au bout (#440).
 - 2026-12-23 — Nouvelle acceptation des CGU dans la page de connexion, sans route dédiée : les identifiants restent en mémoire du composant ; la version envoyée est toujours `terms.version`, jamais une valeur lue dans l'API (#438).
 - 2026-12-23 — Pages légales communes, remplies par `legal.json` et contrôlées au démarrage du serveur (un portail statique n'a pas d'autre démarrage) ; option `legal` facultative pour ne pas casser les portails qui suivent `latest` ; `loginHistoryMonths` facultatif tant que l'API n'efface pas les connexions seule (#437).
+- 2026-12-25 — Écran « Vérifiez vos emails » affiché dans `/register` et `/login`, sans route dédiée : l'adresse reste en mémoire et les applications qui fournissent leurs routes n'ont rien à ajouter (#515).

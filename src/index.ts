@@ -55,6 +55,7 @@ export {
   type AuthApi,
   type Me,
   type RegisterPayload,
+  type Registration,
   type RegistrationSetting,
 } from "./api/authApi";
 
@@ -65,7 +66,9 @@ export { authPortalMessages } from "./i18n/authPortalMessages";
 export { mergeAuthPortalMessages } from "./i18n/mergeAuthPortalMessages";
 
 export { useLogin, type LoginState } from "./hooks/useLogin";
-export { useRegister } from "./hooks/useRegister";
+export { useRegister, type UseRegisterOptions } from "./hooks/useRegister";
+export { useResendVerification } from "./hooks/useResendVerification";
+export { useVerifyEmail, type VerifyEmailStep } from "./hooks/useVerifyEmail";
 export { useRegistrationEnabled } from "./hooks/useRegistrationEnabled";
 export { useForgotPassword } from "./hooks/useForgotPassword";
 export { useResetPassword } from "./hooks/useResetPassword";
@@ -89,13 +92,22 @@ export { CguTerms } from "./components/CguTerms";
 export { LegalNotice } from "./components/LegalNotice";
 export { LegalSection, type LegalSectionProps } from "./components/LegalSection";
 export { ProfileDetails, type ProfileDetailsProps } from "./components/ProfileDetails";
-export { RegisterForm } from "./components/RegisterForm";
+export {
+  EmailVerificationScreen,
+  type EmailVerificationScreenProps,
+} from "./components/EmailVerificationScreen";
+export {
+  LoginEmailVerificationScreen,
+  type LoginEmailVerificationScreenProps,
+} from "./components/LoginEmailVerificationScreen";
+export { RegisterForm, type RegisterFormProps } from "./components/RegisterForm";
 export { TermsUpdateScreen, type TermsUpdateScreenProps } from "./components/TermsUpdateScreen";
 
 export { LoginPage } from "./pages/LoginPage";
 export { RegisterPage } from "./pages/RegisterPage";
 export { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 export { ResetPasswordPage } from "./pages/ResetPasswordPage";
+export { VerifyEmailPage } from "./pages/VerifyEmailPage";
 export { PendingValidationPage } from "./pages/PendingValidationPage";
 export { CguPage } from "./pages/CguPage";
 export { LegalInfoPage } from "./pages/LegalInfoPage";

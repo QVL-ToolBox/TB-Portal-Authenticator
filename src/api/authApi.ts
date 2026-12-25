@@ -56,9 +56,16 @@ export interface RegisterPayload {
   acceptedTermsVersion: string;
 }
 
+export interface Registration {
+  user_id?: string;
+  email_verification_required?: boolean;
+}
+
 export interface AuthApi {
   login: (email: string, password: string, acceptedTermsVersion?: string) => Promise<unknown>;
-  register: (payload: RegisterPayload) => Promise<unknown>;
+  register: (payload: RegisterPayload) => Promise<Registration | undefined>;
+  verifyEmail: (token: string) => Promise<unknown>;
+  resendVerificationEmail: (email: string) => Promise<unknown>;
   forgotPassword: (email: string) => Promise<unknown>;
   resetPassword: (token: string, newPassword: string) => Promise<unknown>;
   getRegistrationEnabled: () => Promise<RegistrationSetting>;
@@ -84,10 +91,13 @@ export function authApiFrom(request: ApiRequest): AuthApi {
         postJson({ email, password, accepted_terms_version: acceptedTermsVersion }),
       ),
     register: ({ name, email, password, acceptedTermsVersion }) =>
-      request<unknown>(
+      request<Registration | undefined>(
         "/register",
         postJson({ name, email, password, accepted_terms_version: acceptedTermsVersion }),
       ),
+    verifyEmail: (token) => request<unknown>("/verify-email", postJson({ token })),
+    resendVerificationEmail: (email) =>
+      request<unknown>("/verify-email/resend", postJson({ email })),
     forgotPassword: (email) => request<unknown>("/password/forgot", postJson({ email })),
     resetPassword: (token, newPassword) =>
       request<unknown>("/password/reset", postJson({ token, new_password: newPassword })),

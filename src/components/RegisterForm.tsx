@@ -11,7 +11,11 @@ import { useRegister } from "../hooks/useRegister";
 import { RegisterPrivacyNotice } from "./RegisterPrivacyNotice";
 import { TermsCheckbox } from "./TermsCheckbox";
 
-export function RegisterForm() {
+export interface RegisterFormProps {
+  onEmailVerificationRequired?: (email: string) => void;
+}
+
+export function RegisterForm({ onEmailVerificationRequired }: RegisterFormProps) {
   const { t } = useTranslation();
   const {
     name,
@@ -29,7 +33,7 @@ export function RegisterForm() {
     error,
     loading,
     submit,
-  } = useRegister();
+  } = useRegister({ onEmailVerificationRequired });
 
   return (
     <Form

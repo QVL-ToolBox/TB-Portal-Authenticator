@@ -17,7 +17,20 @@ export function useLogin() {
   const [loading, setLoading] = useState(false);
   const [termsUpdateRequired, setTermsUpdateRequired] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [emailVerificationRequired, setEmailVerificationRequired] = useState(false);
   const [screenChanged, setScreenChanged] = useState(false);
+
+  function showEmailVerification() {
+    setTermsUpdateRequired(false);
+    setError(t("auth.login.emailNotVerified.message"));
+    setEmailVerificationRequired(true);
+    setScreenChanged(true);
+  }
+
+  function leaveEmailVerification() {
+    setError(null);
+    setEmailVerificationRequired(false);
+  }
 
   function showTermsUpdate() {
     setTermsAccepted(false);
@@ -30,6 +43,9 @@ export function useLogin() {
       case "accountPending":
         navigate(AUTH_PORTAL_PATHS.pending);
         return;
+      case "emailNotVerified":
+        showEmailVerification();
+        break;
       case "termsUpdateRequired":
         showTermsUpdate();
         break;
@@ -82,6 +98,8 @@ export function useLogin() {
     setTermsAccepted,
     submitTerms,
     refuseTerms,
+    emailVerificationRequired,
+    leaveEmailVerification,
     screenChanged,
   };
 }

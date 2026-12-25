@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthPortal } from "../config/AuthPortalContext";
 import { AUTH_PORTAL_PATHS } from "../routes/authPortalPaths";
+import { emailVerificationFailure } from "./emailVerificationFailure";
 import { useNewPasswordValidation } from "./useNewPasswordValidation";
 
 const UNPROCESSABLE_STATUS = 422;
@@ -26,7 +27,11 @@ function registerErrorKey(err: unknown): string {
     : "auth.register.error";
 }
 
-export function useRegister() {
+export interface UseRegisterOptions {
+  onEmailVerificationRequired?: (email: string) => void;
+}
+
+export function useRegister({ onEmailVerificationRequired }: UseRegisterOptions = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { api, config } = useAuthPortal();
@@ -51,7 +56,8 @@ export function useRegister() {
       setTermsError(t(termsKey));
       return;
     }
-    setError(t(registerErrorKey(err)));
+    const { messageKey, vars } = emailVerificationFailure(err, registerErrorKey(err));
+    setError(t(messageKey, vars));
   }
 
   function validate(): boolean {
@@ -77,12 +83,17 @@ export function useRegister() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await api.register({
+      const registration = await api.register({
         name: name.trim(),
         email,
         password,
         acceptedTermsVersion: config.terms.version,
       });
+      if (registration?.email_verification_required === true && onEmailVerificationRequired) {
+        setLoading(false);
+        onEmailVerificationRequired(email);
+        return;
+      }
       navigate(AUTH_PORTAL_PATHS.login, { replace: true });
     } catch (err) {
       showRegisterError(err);
